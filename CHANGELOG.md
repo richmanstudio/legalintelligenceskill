@@ -10,3 +10,9 @@
 - 1.4: 20 отраслевых модулей, маршрутизация по предмету и процессу.
 - 1.5: 20 структурных шаблонов, Markdown/DOCX renderer, обезличенные профили.
 - 1.6: SQLite, строгая привязка поручений к делу, хеширование версий, проверка обязательных вложений, контролируемая резервация отправки и журнал. Без автономного Gmail и без хранения секретов.
+
+## 1.9.0
+- 1.7: nine-role dependency-bound orchestration and opt-in external runner protocol.
+- 1.8: G1–G20, bound preflight and human attestation, strict registry integration.
+- 1.9: safe path/archive/release checks, private key guidance, concurrency controls and adversarial regression suite.
+- No independent legal or production security certification.

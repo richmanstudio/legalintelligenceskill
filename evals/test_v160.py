@@ -6,7 +6,7 @@ from document_engine import render,catalog,markdown,docx
 A='lawyer@example.invalid';SHA='a'*64
 class RegistryTests(unittest.TestCase):
  def setUp(self):
-  self.reg=Registry(':memory:');self.data=json.loads((ROOT/'assets/mail-import.example.json').read_text());self.m=self.data['message'];self.allowed=self.data['allowlist'];self.t=self.reg.import_message(self.m,self.allowed)[0]
+  self.reg=Registry(':memory:',allow_legacy=True);self.data=json.loads((ROOT/'assets/mail-import.example.json').read_text());self.m=self.data['message'];self.allowed=self.data['allowlist'];self.t=self.reg.import_message(self.m,self.allowed)[0]
  def tearDown(self):self.reg.close()
  def test_idempotent(self):self.assertEqual(self.reg.import_message(self.m,self.allowed),[self.t]);self.assertEqual(len(self.reg.list_tasks()),1)
  def test_conflict(self):

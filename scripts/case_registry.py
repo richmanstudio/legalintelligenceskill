@@ -3,6 +3,8 @@
 import argparse, hashlib, json, os, re, sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
+from contextlib import contextmanager
+from gate_review import verify_attestation, hash_json, audit as audit_packet
 
 STATES={'NEW':{'IN_PROGRESS','BLOCKED'},'IN_PROGRESS':{'BLOCKED','DRAFTED'},'BLOCKED':{'IN_PROGRESS'},'DRAFTED':{'IN_PROGRESS','BLOCKED','REVIEW_REQUIRED'},'REVIEW_REQUIRED':{'IN_PROGRESS','BLOCKED','APPROVED'},'APPROVED':{'IN_PROGRESS','SEND_PENDING'},'SEND_PENDING':{'SENT','SEND_UNCERTAIN'},'SEND_UNCERTAIN':{'SENT','APPROVED'},'SENT':{'IN_PROGRESS'}}
 SCHEMA='''
@@ -13,6 +15,7 @@ CREATE TABLE IF NOT EXISTS attachments(task_id TEXT NOT NULL REFERENCES tasks(id
 CREATE TABLE IF NOT EXISTS revisions(task_id TEXT NOT NULL REFERENCES tasks(id), version INTEGER NOT NULL, digest TEXT NOT NULL, filename TEXT NOT NULL, PRIMARY KEY(task_id,version));
 CREATE TABLE IF NOT EXISTS reviews(task_id TEXT NOT NULL, version INTEGER NOT NULL, reviewer TEXT NOT NULL, evidence TEXT NOT NULL, approved INTEGER NOT NULL, PRIMARY KEY(task_id,version), FOREIGN KEY(task_id,version) REFERENCES revisions(task_id,version));
 CREATE TABLE IF NOT EXISTS deliveries(task_id TEXT NOT NULL, version INTEGER NOT NULL, recipient TEXT NOT NULL, authorization TEXT NOT NULL, receipt TEXT UNIQUE, state TEXT NOT NULL, PRIMARY KEY(task_id,version), FOREIGN KEY(task_id,version) REFERENCES revisions(task_id,version));
+CREATE TABLE IF NOT EXISTS release_reviews(task_id TEXT NOT NULL, version INTEGER NOT NULL, packet_digest TEXT NOT NULL, reviewer TEXT NOT NULL, PRIMARY KEY(task_id,version), FOREIGN KEY(task_id,version) REFERENCES revisions(task_id,version));
 CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, task_id TEXT NOT NULL REFERENCES tasks(id), at TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL);
 '''
 def require(v,label):
@@ -37,10 +40,18 @@ def timestamp(v):
 def now():return datetime.now(timezone.utc).isoformat()
 def stable(*v):return hashlib.sha256(json.dumps(v,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
 class Registry:
-    def __init__(self,path):
+    def __init__(self,path,*,allow_legacy=False):
+        self.allow_legacy=allow_legacy
         if str(path)!=':memory:':
-            p=Path(path);p.parent.mkdir(parents=True,exist_ok=True);fd=os.open(p,os.O_CREAT|os.O_RDWR,0o600);os.close(fd);os.chmod(p,0o600)
+            p=Path(path);p.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+            if p.is_symlink() or any(q.is_symlink() for q in p.parents):raise ValueError('registry symlink denied')
+            fd=os.open(p,os.O_CREAT|os.O_RDWR|getattr(os,'O_NOFOLLOW',0),0o600);os.close(fd);os.chmod(p,0o600)
         self.db=sqlite3.connect(path);self.db.row_factory=sqlite3.Row;self.db.execute('PRAGMA foreign_keys=ON');self.db.executescript(SCHEMA)
+    @contextmanager
+    def transaction(self):
+        self.db.execute('BEGIN IMMEDIATE')
+        try:yield;self.db.commit()
+        except BaseException:self.db.rollback();raise
     def close(self):self.db.close()
     def event(self,t,a,d):self.db.execute('INSERT INTO events(task_id,at,action,detail) VALUES(?,?,?,?)',(t,now(),a,d))
     def task(self,t):
@@ -55,7 +66,7 @@ class Registry:
         if not isinstance(items,list) or not items:raise ValueError('nonempty items required')
         if len({i['item'] for i in items})!=len(items):raise ValueError('duplicate task index')
         fingerprint=stable(sender,thread,at,items);ids=[]
-        with self.db:
+        with self.transaction():
             old=self.db.execute('SELECT digest FROM messages WHERE id=?',(m,)).fetchone()
             if old:
                 if old[0]!=fingerprint:raise ValueError('message conflict; preserve original and review separately')
@@ -76,14 +87,14 @@ class Registry:
         if status not in ('MISSING','FETCHED','REVIEWED','UNREADABLE'):raise ValueError('bad attachment status')
         if status in ('FETCHED','REVIEWED'):digest(sha)
         elif sha is not None:raise ValueError('missing/unreadable cannot carry verified digest')
-        with self.db:
+        with self.transaction():
             task=self.task(t)
             if task['state'] not in ('NEW','IN_PROGRESS','BLOCKED'):raise ValueError('reopen task before changing evidence')
             cur=self.db.execute('UPDATE attachments SET status=?,digest=? WHERE task_id=? AND attachment_id=?',(status,sha,t,a))
             if cur.rowcount!=1:raise ValueError('unknown attachment')
             self.event(t,'attachment',status)
     def transition(self,t,state):
-        with self.db:
+        with self.transaction():
             old=self.task(t)['state']
             if state not in STATES[old] or state in ('DRAFTED','APPROVED','SEND_PENDING','SENT','SEND_UNCERTAIN'):raise ValueError('use dedicated action or valid transition')
             if old in ('SEND_PENDING','SEND_UNCERTAIN'):raise ValueError('reconcile delivery first')
@@ -91,27 +102,43 @@ class Registry:
     def draft(self,t,filename,sha):
         digest(sha);require(filename,'filename')
         if '/' in filename or '\\' in filename:raise ValueError('basename only')
-        with self.db:
+        with self.transaction():
             row=self.task(t)
             if row['state']!='IN_PROGRESS':raise ValueError('task must be in progress')
             v=row['revision']+1;self.db.execute('INSERT INTO revisions VALUES(?,?,?,?)',(t,v,sha,filename));self.db.execute('UPDATE tasks SET revision=?,state=? WHERE id=?',(v,'DRAFTED',t));self.event(t,'draft',str(v));return v
     def approve(self,t,reviewer,evidence):
+        if not self.allow_legacy:raise ValueError('legacy approval disabled; use approve_verified')
         require(reviewer,'reviewer');require(evidence,'review evidence')
-        with self.db:
+        with self.transaction():
             row=self.task(t)
             if row['state']!='REVIEW_REQUIRED' or not row['revision']:raise ValueError('review required')
             if self.db.execute("SELECT 1 FROM attachments WHERE task_id=? AND required=1 AND status!='REVIEWED'",(t,)).fetchone():raise ValueError('mandatory attachments not reviewed')
             self.db.execute('INSERT INTO reviews VALUES(?,?,?,?,1)',(t,row['revision'],reviewer,evidence));self.db.execute("UPDATE tasks SET state='APPROVED' WHERE id=?",(t,));self.event(t,'approved',str(row['revision']))
+    def approve_verified(self,t,packet,root,attestation,key):
+        if not verify_attestation(packet,root,attestation,key):raise ValueError('invalid review packet or attestation')
+        ctx=packet['context'];reviewer=attestation['reviewer'];pd=hash_json(packet);originals=set(audit_packet(packet,root)['original_hashes'])
+        with self.transaction():
+            row=self.task(t)
+            if row['state']!='REVIEW_REQUIRED' or not row['revision'] or ctx['task_id']!=t or ctx['case_id']!=row['case_id'] or ctx['revision']!=row['revision']:raise ValueError('review scope mismatch')
+            rev=self.db.execute('SELECT digest FROM revisions WHERE task_id=? AND version=?',(t,row['revision'])).fetchone()
+            if rev[0]!=ctx['artifact_sha256']:raise ValueError('reviewed artifact mismatch')
+            if self.db.execute("SELECT 1 FROM attachments WHERE task_id=? AND required=1 AND status!='REVIEWED'",(t,)).fetchone():raise ValueError('mandatory attachments not reviewed')
+            required={x[0] for x in self.db.execute('SELECT digest FROM attachments WHERE task_id=? AND required=1',(t,))}
+            if not required<=originals:raise ValueError('required attachment digest absent from evidence packet')
+            self.db.execute('INSERT INTO reviews VALUES(?,?,?,?,1)',(t,row['revision'],reviewer,pd))
+            self.db.execute('INSERT INTO release_reviews VALUES(?,?,?,?)',(t,row['revision'],pd,reviewer))
+            self.db.execute("UPDATE tasks SET state='APPROVED' WHERE id=?",(t,));self.event(t,'approved_verified',str(row['revision']))
     def prepare_delivery(self,t,recipient,authorization,sha):
         recipient=email(recipient);require(authorization,'explicit authorization');digest(sha)
-        with self.db:
+        with self.transaction():
             row=self.task(t);expected=self.db.execute('SELECT sender FROM messages WHERE id=?',(row['message_id'],)).fetchone()[0]
             if row['state']!='APPROVED' or recipient!=expected:raise ValueError('approval and original exact recipient required')
             v=row['revision'];rev=self.db.execute('SELECT digest FROM revisions WHERE task_id=? AND version=?',(t,v)).fetchone()
             if rev[0]!=sha:raise ValueError('approved artifact hash mismatch')
+            if not self.allow_legacy and not self.db.execute('SELECT 1 FROM release_reviews WHERE task_id=? AND version=?',(t,v)).fetchone():raise ValueError('verified release review missing')
             self.db.execute('INSERT INTO deliveries VALUES(?,?,?,?,NULL,?)',(t,v,recipient,authorization,'PENDING'));self.db.execute("UPDATE tasks SET state='SEND_PENDING' WHERE id=?",(t,));self.event(t,'delivery_reserved',str(v));return {'task':t,'version':v,'recipient':recipient,'sha256':sha,'status':'RESERVED_NOT_SENT'}
     def delivery_result(self,t,receipt=None):
-        with self.db:
+        with self.transaction():
             row=self.task(t)
             if row['state'] not in ('SEND_PENDING','SEND_UNCERTAIN'):raise ValueError('no reserved delivery')
             v=row['revision'];state='SENT' if receipt is not None else 'SEND_UNCERTAIN'
@@ -121,10 +148,13 @@ class Registry:
     def audit(self,t):return {'task':self.task(t),'attachments':[dict(x) for x in self.db.execute('SELECT * FROM attachments WHERE task_id=?',(t,))],'events':[dict(x) for x in self.db.execute('SELECT * FROM events WHERE task_id=? ORDER BY seq',(t,))]}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('db');p.add_argument('action',choices=['import','list','audit','transition','attachment','draft','approve','prepare_delivery','delivery_result']);p.add_argument('data',nargs='?');a=p.parse_args();d=json.loads(Path(a.data).read_text(encoding='utf-8')) if a.data else {};reg=Registry(a.db)
+    p=argparse.ArgumentParser();p.add_argument('db');p.add_argument('action',choices=['import','list','audit','transition','attachment','draft','approve_verified','prepare_delivery','delivery_result']);p.add_argument('data',nargs='?');a=p.parse_args();d=json.loads(Path(a.data).read_text(encoding='utf-8')) if a.data else {};reg=Registry(a.db)
     try:
         if a.action=='import':out=reg.import_message(d['message'],{email(k):require(v,'owner') for k,v in d['allowlist'].items()})
         elif a.action=='list':out=reg.list_tasks()
+        elif a.action=='approve_verified':
+            from review_sign import read_key
+            key=read_key(d.pop('key_path'));out=reg.approve_verified(**d,key=key)
         else:out=getattr(reg,a.action)(**d)
         print(json.dumps(out,ensure_ascii=False,indent=2))
     finally:reg.close()

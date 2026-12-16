@@ -12,6 +12,17 @@
 | G7 Procedure | | | |
 | G8 Artifact | | | |
 | G9 Privacy | | | |
+| G10 Attachments | | | |
+| G11 Traceability | | | |
+| G12 Conflicts | | | |
+| G13 Adverse practice | | | |
+| G14 Client interest | | | |
+| G15 Burden | | | |
+| G16 Deadlines | | | |
+| G17 Double count | | | |
+| G18 Profile | | | |
+| G19 Independent review | | | |
+| G20 Final bundle | | | |
 
 Сильнейшее возражение оппонента:
 
