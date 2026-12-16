@@ -4,7 +4,7 @@ from review_pipeline import hash_json
 from secure_workspace import digest_file
 from litigation_strategy import audit as strategy_audit
 from judicial_simulation import audit as simulation_audit
-from autonomous_execution import audit as execution_audit,execute,STEPS
+from autonomous_execution import audit as execution_audit,execute,STEPS,OUTPUTS
 from gate_review import audit as gate_audit
 
 class Release260Tests(Release230Tests):
@@ -37,22 +37,23 @@ class Release260Tests(Release230Tests):
         self.ctx.update(input_path='assignment.txt',input_sha256=digest_file(self.root,'assignment.txt'))
     def strategy(self):return strategy_audit(self.s,self.e,self.r,self.graph)
     def simulation(self):return simulation_audit(self.j,self.s,self.graph,self.r,self.p['context'])
-    def ledger(self):
+    def execution_records(self):
         refs=self.p['registries'];records=[];by={}
+        (self.root/'review-report.json').write_text(json.dumps({'status':'synthetic review'}))
         paths={'intake':[{'path':self.ctx['input_path'],'sha256':self.ctx['input_sha256']}],
             'evidence':[refs['evidence'],refs['reasoning']], 'research':[refs['research'],refs['deep_research']],
             'strategy':[refs['strategy']], 'simulation':[refs['simulation']],
             'draft':[{'path':'draft.txt','sha256':self.p['context']['artifact_sha256']}],
-            'review':[{'path':'notes.txt','sha256':digest_file(self.root,'notes.txt')}]}
+            'review':[{'path':'review-report.json','sha256':digest_file(self.root,'review-report.json')}]}
         for step,deps in STEPS.items():
             r={**self.ctx,'step':step,'dependencies':{d:hash_json(by[d]) for d in deps},'mode':'SELF','actor':'synthetic',
-               'run_id':step,'status':'COMPLETE','summary':'synthetic','artifacts':paths[step]}
+               'run_id':step,'status':'COMPLETE','summary':'synthetic','artifacts':paths[step],'outputs':dict(zip(OUTPUTS[step],paths[step]))}
             records.append(r);by[step]=r
         return records
     def advanced(self):
         super().packet()
         self.p['schema_version']='2.6';put(self.root,self.p,'strategy',self.s);put(self.root,self.p,'simulation',self.j)
-        put(self.root,self.p,'execution',{'context':self.ctx,'records':self.ledger()})
+        put(self.root,self.p,'execution',{'context':self.ctx,'records':self.execution_records()})
         return gate_audit(self.p,self.root)
     def test_strategy_valid(self):self.assertEqual(self.strategy()['status'],'STRUCTURAL_PASS')
     def test_strategy_stale(self):
@@ -93,11 +94,27 @@ class Release260Tests(Release230Tests):
     def test_runner_denied(self):
         self.assertRaises(ValueError,execute,self.ctx,[],self.root,[sys.executable])
     def test_runner_actual_subprocess(self):
-        code="import sys,json; j=json.load(sys.stdin); j.update(mode='EXTERNAL_AGENT',actor='fixture',run_id=j['step'],execution_receipt='fixture',status='COMPLETE',summary='fixture',artifacts=[{'path':j['input_path'],'sha256':j['input_sha256']}]); print(json.dumps(j))"
+        code="""import sys,json,hashlib
+from pathlib import Path
+j=json.load(sys.stdin)
+names={'intake':['assignment'],'evidence':['evidence','reasoning'],'research':['research','deep_research'],'strategy':['strategy'],'draft':['draft'],'simulation':['simulation'],'review':['review_report']}
+outputs={}
+for name in names[j['step']]:
+    if name=='assignment': ref={'path':j['input_path'],'sha256':j['input_sha256']}
+    else:
+        p=Path('fixture-'+name+'.json');p.write_text(json.dumps({'fixture':name}))
+        ref={'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
+    outputs[name]=ref
+j.update(mode='EXTERNAL_AGENT',actor='fixture',run_id=j['step'],execution_receipt='fixture',status='COMPLETE',summary='fixture',artifacts=list(outputs.values()),outputs=outputs)
+print(json.dumps(j))"""
         r=execute(self.ctx,[],self.root,[sys.executable,'-c',code],authorized=True,max_steps=2)
         self.assertEqual(r['completed'],['intake','evidence']);self.assertEqual(r['status'],'IN_PROGRESS')
         r=execute(self.ctx,r['records'],self.root,[sys.executable,'-c',code],authorized=True,max_steps=7)
         self.assertEqual(r['status'],'DRAFT_REVIEW_REQUIRED');self.assertEqual(len(r['completed']),7)
+    def test_runner_arbitrary_output(self):
+        code="import sys,json; j=json.load(sys.stdin); j.update(mode='SELF',actor='fixture',run_id='fixture',status='COMPLETE',summary='fixture',artifacts=[{'path':j['input_path'],'sha256':j['input_sha256']}]); print(json.dumps(j))"
+        r=execute(self.ctx,[],self.root,[sys.executable,'-c',code],authorized=True)
+        self.assertEqual(r['status'],'BLOCKED')
     def test_runner_failure(self):
         r=execute(self.ctx,[],self.root,[sys.executable,'-c','raise SystemExit(1)'],authorized=True)
         self.assertEqual(r['status'],'BLOCKED');self.assertEqual(r['failed_step'],'intake')
@@ -120,7 +137,8 @@ class Release260Tests(Release230Tests):
         self.advanced();data=json.loads((self.root/'execution.json').read_text())
         by={}
         for r in data['records']:
-            if r['step']=='draft':r['artifacts']=[{'path':'notes.txt','sha256':digest_file(self.root,'notes.txt')}]
+            if r['step']=='draft':
+                r['artifacts']=[{'path':'notes.txt','sha256':digest_file(self.root,'notes.txt')}];r['outputs']={'draft':r['artifacts'][0]}
             r['dependencies']={d:hash_json(by[d]) for d in STEPS[r['step']]};by[r['step']]=r
         put(self.root,self.p,'execution',data);self.assertEqual(gate_audit(self.p,self.root)['status'],'REVIEW_REQUIRED')
     def test_advanced_wrong_scope(self):

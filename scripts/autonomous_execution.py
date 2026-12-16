@@ -7,6 +7,8 @@ from secure_workspace import digest_file
 STEPS={'intake':(), 'evidence':('intake',), 'research':('intake',),
        'strategy':('evidence','research'), 'draft':('strategy',),
        'simulation':('draft','strategy'), 'review':('simulation','evidence','research')}
+OUTPUTS={'intake':('assignment',),'evidence':('evidence','reasoning'),'research':('research','deep_research'),
+         'strategy':('strategy',),'draft':('draft',),'simulation':('simulation',),'review':('review_report',)}
 MAX_OUTPUT=2*1024*1024
 MAX_STEPS=20
 
@@ -42,6 +44,23 @@ def audit(ctx,records,root):
                     if a['path'] in paths or digest_file(root,a['path'])!=a['sha256']:err.append('artifact invalid')
                     paths.add(a['path'])
                 except (ValueError,TypeError,KeyError,OSError):err.append('artifact missing/unsafe')
+        if r.get('status')=='COMPLETE':
+            outputs=r.get('outputs',{})
+            if not isinstance(outputs,dict) or set(outputs)!=set(OUTPUTS[step]):err.append('missing required step outputs')
+            else:
+                outpaths=[]
+                for name,ref in outputs.items():
+                    if not isinstance(ref,dict) or ref not in artifacts:err.append('output not tied to artifact');continue
+                    outpaths.append(ref.get('path'))
+                    if name=='assignment' and ref!={'path':bind['input_path'],'sha256':bind['input_sha256']}:err.append('assignment output mismatch')
+                    if name!='assignment' and ref.get('path')==bind['input_path']:err.append('assignment reused as output')
+                    if name not in ('assignment','draft'):
+                        try:
+                            from secure_workspace import safe_file
+                            doc=json.loads(safe_file(root,ref['path']).read_text())
+                            if not isinstance(doc,dict) or not doc:raise ValueError('empty output')
+                        except (ValueError,TypeError,KeyError,OSError):err.append('structured output invalid')
+                if len(outpaths)!=len(set(outpaths)):err.append('aliased step outputs')
         if err:issues.extend(step+': '+e for e in err);continue
         if r['status']=='BLOCKED':
             if not required_string(r.get('blocker')) or not required_string(r.get('next_action')):issues.append(step+': blocker lacks next action')
@@ -87,7 +106,7 @@ def bind_release(ctx,execution,root,registries,artifact_path):
               'simulation':[registries['simulation']],
               'draft':[{'path':artifact_path,'sha256':ctx['artifact_sha256']}]}
     for step,refs in expected.items():
-        if any(ref not in by.get(step,{}).get('artifacts',[]) for ref in refs):issues.append(step+': final registry/artifact not bound')
+        if any(ref not in by.get(step,{}).get('outputs',{}).values() for ref in refs):issues.append(step+': final registry/artifact not bound')
     return issues
 
 if __name__=='__main__':
