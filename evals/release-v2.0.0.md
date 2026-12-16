@@ -1,0 +1,2 @@
+# 2.0.0 acceptance
+Technical scope: existing regression suite, integrated local workflow, manifest and receipt checks, paired-eval scorer. Synthetic tests only. CI results are authoritative for executed tests. No live Gmail sending, no independent lawyer review, no real model comparison in this release. Operator must run anonymized paired evaluation and professional acceptance separately.

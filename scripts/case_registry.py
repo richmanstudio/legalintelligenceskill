@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from contextlib import contextmanager
 from gate_review import verify_attestation, hash_json, audit as audit_packet
+from secure_workspace import digest_file
 
 STATES={'NEW':{'IN_PROGRESS','BLOCKED'},'IN_PROGRESS':{'BLOCKED','DRAFTED'},'BLOCKED':{'IN_PROGRESS'},'DRAFTED':{'IN_PROGRESS','BLOCKED','REVIEW_REQUIRED'},'REVIEW_REQUIRED':{'IN_PROGRESS','BLOCKED','APPROVED'},'APPROVED':{'IN_PROGRESS','SEND_PENDING'},'SEND_PENDING':{'SENT','SEND_UNCERTAIN'},'SEND_UNCERTAIN':{'SENT','APPROVED'},'SENT':{'IN_PROGRESS'}}
 SCHEMA='''
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS revisions(task_id TEXT NOT NULL REFERENCES tasks(id),
 CREATE TABLE IF NOT EXISTS reviews(task_id TEXT NOT NULL, version INTEGER NOT NULL, reviewer TEXT NOT NULL, evidence TEXT NOT NULL, approved INTEGER NOT NULL, PRIMARY KEY(task_id,version), FOREIGN KEY(task_id,version) REFERENCES revisions(task_id,version));
 CREATE TABLE IF NOT EXISTS deliveries(task_id TEXT NOT NULL, version INTEGER NOT NULL, recipient TEXT NOT NULL, authorization TEXT NOT NULL, receipt TEXT UNIQUE, state TEXT NOT NULL, PRIMARY KEY(task_id,version), FOREIGN KEY(task_id,version) REFERENCES revisions(task_id,version));
 CREATE TABLE IF NOT EXISTS release_reviews(task_id TEXT NOT NULL, version INTEGER NOT NULL, packet_digest TEXT NOT NULL, reviewer TEXT NOT NULL, PRIMARY KEY(task_id,version), FOREIGN KEY(task_id,version) REFERENCES revisions(task_id,version));
+CREATE TABLE IF NOT EXISTS delivery_manifests(task_id TEXT NOT NULL, version INTEGER NOT NULL, bundle_digest TEXT NOT NULL, manifest TEXT NOT NULL, PRIMARY KEY(task_id,version), FOREIGN KEY(task_id,version) REFERENCES deliveries(task_id,version));
 CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, task_id TEXT NOT NULL REFERENCES tasks(id), at TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL);
 '''
 def require(v,label):
@@ -128,21 +130,44 @@ class Registry:
             self.db.execute('INSERT INTO reviews VALUES(?,?,?,?,1)',(t,row['revision'],reviewer,pd))
             self.db.execute('INSERT INTO release_reviews VALUES(?,?,?,?)',(t,row['revision'],pd,reviewer))
             self.db.execute("UPDATE tasks SET state='APPROVED' WHERE id=?",(t,));self.event(t,'approved_verified',str(row['revision']))
-    def prepare_delivery(self,t,recipient,authorization,sha):
+    def prepare_delivery(self,t,recipient,authorization,sha,*,packet=None,root=None,attestation=None,key=None):
         recipient=email(recipient);require(authorization,'explicit authorization');digest(sha)
         with self.transaction():
             row=self.task(t);expected=self.db.execute('SELECT sender FROM messages WHERE id=?',(row['message_id'],)).fetchone()[0]
             if row['state']!='APPROVED' or recipient!=expected:raise ValueError('approval and original exact recipient required')
             v=row['revision'];rev=self.db.execute('SELECT digest FROM revisions WHERE task_id=? AND version=?',(t,v)).fetchone()
             if rev[0]!=sha:raise ValueError('approved artifact hash mismatch')
-            if not self.allow_legacy and not self.db.execute('SELECT 1 FROM release_reviews WHERE task_id=? AND version=?',(t,v)).fetchone():raise ValueError('verified release review missing')
-            self.db.execute('INSERT INTO deliveries VALUES(?,?,?,?,NULL,?)',(t,v,recipient,authorization,'PENDING'));self.db.execute("UPDATE tasks SET state='SEND_PENDING' WHERE id=?",(t,));self.event(t,'delivery_reserved',str(v));return {'task':t,'version':v,'recipient':recipient,'sha256':sha,'status':'RESERVED_NOT_SENT'}
+            manifest=None
+            if not self.allow_legacy:
+                review=self.db.execute('SELECT packet_digest,reviewer FROM release_reviews WHERE task_id=? AND version=?',(t,v)).fetchone()
+                if not review or not isinstance(packet,dict) or not isinstance(attestation,dict) or root is None:raise ValueError('verified packet and attestation required at delivery')
+                if hash_json(packet)!=review[0] or attestation.get('reviewer')!=review[1] or not verify_attestation(packet,root,attestation,key):raise ValueError('stale or invalid approved packet')
+                ctx=packet['context']
+                if (ctx['task_id'],ctx['case_id'],ctx['revision'],ctx['artifact_sha256'])!=(t,row['case_id'],v,sha):raise ValueError('delivery scope mismatch')
+                if Path(packet['artifact_path']).name!=self.db.execute('SELECT filename FROM revisions WHERE task_id=? AND version=?',(t,v)).fetchone()[0]:raise ValueError('artifact filename mismatch')
+                manifest=[{'path':x['path'],'sha256':x['sha256']} for x in packet['bundle']]
+                if len({Path(x['path']).name.casefold() for x in manifest})!=len(manifest):raise ValueError('ambiguous attachment filenames')
+                if any(digest_file(root,x['path'])!=x['sha256'] for x in manifest):raise ValueError('delivery bytes changed')
+            self.db.execute('INSERT INTO deliveries VALUES(?,?,?,?,NULL,?)',(t,v,recipient,authorization,'PENDING'))
+            result={'task':t,'version':v,'recipient':recipient,'sha256':sha,'status':'RESERVED_NOT_SENT'}
+            if manifest is not None:
+                bd=hash_json(manifest)
+                self.db.execute('INSERT INTO delivery_manifests VALUES(?,?,?,?)',(t,v,bd,json.dumps(manifest,ensure_ascii=False)))
+                result.update(bundle=manifest,bundle_sha256=bd)
+            self.db.execute("UPDATE tasks SET state='SEND_PENDING' WHERE id=?",(t,));self.event(t,'delivery_reserved',str(v));return result
     def delivery_result(self,t,receipt=None):
         with self.transaction():
             row=self.task(t)
             if row['state'] not in ('SEND_PENDING','SEND_UNCERTAIN'):raise ValueError('no reserved delivery')
             v=row['revision'];state='SENT' if receipt is not None else 'SEND_UNCERTAIN'
-            if receipt is not None:require(receipt,'provider receipt')
+            if receipt is not None:
+                if not self.allow_legacy:
+                    reserved=self.db.execute('SELECT d.recipient,m.bundle_digest FROM deliveries d JOIN delivery_manifests m ON d.task_id=m.task_id AND d.version=m.version WHERE d.task_id=? AND d.version=?',(t,v)).fetchone()
+                    if not reserved or not isinstance(receipt,dict) or set(receipt)!={'provider','message_id','recipient','bundle_sha256'}:raise ValueError('structured provider receipt required; reconcile legacy records manually')
+                    if email(receipt['recipient'])!=reserved[0] or receipt['bundle_sha256']!=reserved[1]:raise ValueError('receipt scope mismatch')
+                    provider=require(receipt['provider'],'provider');message=require(receipt['message_id'],'provider message id')
+                    receipt=json.dumps([provider,message],ensure_ascii=False,separators=(',',':'))
+                else:require(receipt,'provider receipt')
             self.db.execute('UPDATE deliveries SET state=?,receipt=? WHERE task_id=? AND version=?',(state,receipt,t,v));self.db.execute('UPDATE tasks SET state=? WHERE id=?',(state,t));self.event(t,'delivery_result',state)
     def list_tasks(self):return [dict(x) for x in self.db.execute('SELECT * FROM tasks ORDER BY deadline IS NULL,deadline,id')]
     def audit(self,t):return {'task':self.task(t),'attachments':[dict(x) for x in self.db.execute('SELECT * FROM attachments WHERE task_id=?',(t,))],'events':[dict(x) for x in self.db.execute('SELECT * FROM events WHERE task_id=? ORDER BY seq',(t,))]}
@@ -152,9 +177,9 @@ def main():
     try:
         if a.action=='import':out=reg.import_message(d['message'],{email(k):require(v,'owner') for k,v in d['allowlist'].items()})
         elif a.action=='list':out=reg.list_tasks()
-        elif a.action=='approve_verified':
+        elif a.action in ('approve_verified','prepare_delivery'):
             from review_sign import read_key
-            key=read_key(d.pop('key_path'));out=reg.approve_verified(**d,key=key)
+            key=read_key(d.pop('key_path'));out=getattr(reg,a.action)(**d,key=key)
         else:out=getattr(reg,a.action)(**d)
         print(json.dumps(out,ensure_ascii=False,indent=2))
     finally:reg.close()
