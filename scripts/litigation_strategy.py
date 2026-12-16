@@ -39,6 +39,7 @@ def audit(strategy,evidence,research,graph):
             if not q or a.get('issue_id') not in linked:err.append('argument outside legal issue')
             if not required_string(a.get('application')) or not required_string(a.get('conclusion')):err.append('argument lacks application')
             if not isinstance(fid,list) or not fid or any(x not in facts for x in fid):err.append('invalid fact links')
+            elif any(x not in {f for r in requirements.values() if r['issue_id']==a.get('issue_id') for f in r.get('fact_ids',[])+r.get('counter_fact_ids',[])} for x in fid):err.append('fact outside argument issue')
             if not isinstance(sid,list) or not sid or not q or any(x not in sources or sources[x].get('status')!='VERIFIED' or x not in q.get('law_refs',[])+q.get('judgment_refs',[]) for x in sid):err.append('invalid authority links')
             if o.get('status')=='FEASIBLE' and isinstance(fid,list) and any(facts.get(x,{}).get('status')!='SUPPORTED' for x in fid):err.append('feasible option assumes disputed facts')
         if {a.get('issue_id') for a in o.get('arguments',[])}!=linked:err.append('uncovered option issue')
@@ -79,7 +80,8 @@ def audit(strategy,evidence,research,graph):
         if o.get('status') not in ('ADDRESSED','OPEN'):err.append('invalid objection status')
         if o.get('material') is True and o.get('status')=='OPEN':err.append('material objection open')
         refs=o.get('source_ids',[]);fid=o.get('fact_ids',[])
-        if not isinstance(refs,list) or not refs or any(x not in sources or sources[x].get('status')!='VERIFIED' for x in refs):err.append('unverified objection authority')
+        q=questions.get(requirements.get(req,{}).get('issue_id'),{})
+        if not isinstance(refs,list) or not refs or any(x not in sources or sources[x].get('status')!='VERIFIED' or x not in q.get('law_refs',[])+q.get('judgment_refs',[]) for x in refs):err.append('unverified or unrelated objection authority')
         if not isinstance(fid,list) or any(x not in facts for x in fid):err.append('unknown objection fact')
         issues.extend(str(id)+': '+x for x in err)
     for id in covered:

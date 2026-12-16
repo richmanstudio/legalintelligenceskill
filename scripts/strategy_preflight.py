@@ -18,6 +18,6 @@ def run(packet,root,payload):
             data[name]=json.loads(safe_file(root,ref['path']).read_text())
         s=strategy_audit(data['strategy'],payload['evidence'],payload['research'],data['reasoning'])
         j=simulation_audit(data['simulation'],data['strategy'],data['reasoning'],payload['research'],packet['context'])
-        e=bind_release(packet['context'],data['execution']['records'],root,regs,packet['artifact_path'])
+        e=bind_release(packet['context'],data['execution'],root,regs,packet['artifact_path'])
         return ['strategy: '+x for x in s['issues']]+['simulation: '+x for x in j['issues']]+['execution: '+x for x in e]
     except (ValueError,KeyError,TypeError,AttributeError,OSError,IndexError) as ex:return ['2.6 preflight blocked: '+str(ex)]

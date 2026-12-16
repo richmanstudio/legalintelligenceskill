@@ -2,7 +2,7 @@
 """Bounded local assignment runner. No mail sending, court filing or human approval."""
 import argparse,json,subprocess,tempfile
 from pathlib import Path
-from review_pipeline import identity,hash_json,required_string
+from review_pipeline import hash_json,required_string,is_sha
 from secure_workspace import digest_file
 STEPS={'intake':(), 'evidence':('intake',), 'research':('intake',),
        'strategy':('evidence','research'), 'draft':('strategy',),
@@ -10,8 +10,16 @@ STEPS={'intake':(), 'evidence':('intake',), 'research':('intake',),
 MAX_OUTPUT=2*1024*1024
 MAX_STEPS=20
 
+def scope(ctx):
+    if not all(required_string(ctx.get(k)) for k in ('case_id','task_id','input_path')) or type(ctx.get('revision')) is not int or ctx['revision']<1 or not is_sha(ctx.get('input_sha256')):
+        raise ValueError('invalid assignment scope')
+    return {k:ctx[k] for k in ('case_id','task_id','revision','input_path','input_sha256')}
+
 def audit(ctx,records,root):
-    bind=identity(ctx);accepted={};seen=set();issues=[];blockers=[]
+    bind=scope(ctx);accepted={};seen=set();issues=[];blockers=[]
+    try:
+        if digest_file(root,bind['input_path'])!=bind['input_sha256']:issues.append('assignment input changed')
+    except (ValueError,OSError):issues.append('assignment input missing or unsafe')
     if not isinstance(records,list) or len(records)>MAX_STEPS:raise ValueError('invalid execution ledger')
     for r in records:
         step=r.get('step');err=[]
@@ -67,11 +75,13 @@ def execute(ctx,records,root,command,*,authorized=False,max_steps=7,timeout=120)
         ledger.append(result)
     return {**audit(ctx,ledger,root),'records':ledger}
 
-def bind_release(ctx,records,root,registries,artifact_path):
-    r=audit(ctx,records,root);issues=list(r['issues'])
+def bind_release(ctx,execution,root,registries,artifact_path):
+    sc=scope(execution['context']);records=execution['records']
+    r=audit(sc,records,root);issues=list(r['issues'])
+    if any(sc[k]!=ctx[k] for k in ('case_id','task_id','revision')):issues.append('assignment/final scope mismatch')
     if r['status']!='DRAFT_REVIEW_REQUIRED':issues.append('execution incomplete or blocked')
     by={x['step']:x for x in records}
-    expected={'evidence':[registries['evidence'],registries['reasoning']],
+    expected={'intake':[{'path':sc['input_path'],'sha256':sc['input_sha256']}], 'evidence':[registries['evidence'],registries['reasoning']],
               'research':[registries['research'],registries['deep_research']],
               'strategy':[registries['strategy']],
               'simulation':[registries['simulation']],

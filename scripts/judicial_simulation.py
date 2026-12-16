@@ -34,7 +34,8 @@ def audit(simulation,strategy,graph,research,context):
             findings[fid]=item
             if item.get('requirement_id') not in ids:err.append('finding outside scenario')
             if item.get('severity') not in ('CRITICAL','MATERIAL','MINOR'):err.append('invalid severity')
-            if item.get('objection_id') not in objections:err.append('finding not linked to objection')
+            objection=objections.get(item.get('objection_id'),{})
+            if not objection or objection.get('requirement_id')!=item.get('requirement_id') or objection.get('option_id')!=s.get('option_id'):err.append('finding not linked to scenario objection')
             for k in ('defect','repair'):
                 if not required_string(item.get(k)):err.append('missing finding '+k)
         issues.extend(str(sid)+': '+x for x in err)
