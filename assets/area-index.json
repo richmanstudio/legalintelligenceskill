@@ -1,0 +1,102 @@
+{
+  "civil-law": {
+    "title": "Гражданское право",
+    "path": "references/areas/civil-law.md",
+    "research_targets": "ГК РФ, общая часть и обязательства"
+  },
+  "civil-litigation": {
+    "title": "Гражданский процесс",
+    "path": "references/areas/civil-litigation.md",
+    "research_targets": "ГПК РФ"
+  },
+  "commercial-litigation": {
+    "title": "Арбитражный процесс",
+    "path": "references/areas/commercial-litigation.md",
+    "research_targets": "АПК РФ"
+  },
+  "bankruptcy": {
+    "title": "Банкротство",
+    "path": "references/areas/bankruptcy.md",
+    "research_targets": "127-ФЗ, АПК РФ"
+  },
+  "criminal-law": {
+    "title": "Уголовное право",
+    "path": "references/areas/criminal-law.md",
+    "research_targets": "УК РФ"
+  },
+  "criminal-procedure": {
+    "title": "Уголовный процесс",
+    "path": "references/areas/criminal-procedure.md",
+    "research_targets": "УПК РФ"
+  },
+  "family-law": {
+    "title": "Семейное право",
+    "path": "references/areas/family-law.md",
+    "research_targets": "СК РФ, ГК РФ, ГПК РФ"
+  },
+  "labor-law": {
+    "title": "Трудовое право",
+    "path": "references/areas/labor-law.md",
+    "research_targets": "ТК РФ, ГПК РФ"
+  },
+  "consumer-protection": {
+    "title": "Защита потребителей",
+    "path": "references/areas/consumer-protection.md",
+    "research_targets": "Закон РФ 2300-1, ГК РФ, специальные законы"
+  },
+  "real-estate": {
+    "title": "Недвижимость",
+    "path": "references/areas/real-estate.md",
+    "research_targets": "ГК РФ, ЖК РФ, 218-ФЗ"
+  },
+  "construction": {
+    "title": "Строительство и ДДУ",
+    "path": "references/areas/construction.md",
+    "research_targets": "214-ФЗ, ГК РФ, специальные временные акты"
+  },
+  "intellectual-property": {
+    "title": "Интеллектуальная собственность",
+    "path": "references/areas/intellectual-property.md",
+    "research_targets": "ГК РФ часть IV, АПК РФ, ГПК РФ"
+  },
+  "inheritance": {
+    "title": "Наследование",
+    "path": "references/areas/inheritance.md",
+    "research_targets": "ГК РФ часть III, ГПК РФ"
+  },
+  "administrative-law": {
+    "title": "Административное право",
+    "path": "references/areas/administrative-law.md",
+    "research_targets": "КАС РФ, КоАП РФ, специальные законы"
+  },
+  "tax-law": {
+    "title": "Налоговое право",
+    "path": "references/areas/tax-law.md",
+    "research_targets": "НК РФ, АПК РФ"
+  },
+  "enforcement": {
+    "title": "Исполнительное производство",
+    "path": "references/areas/enforcement.md",
+    "research_targets": "229-ФЗ, процессуальные кодексы"
+  },
+  "corporate-law": {
+    "title": "Корпоративное право",
+    "path": "references/areas/corporate-law.md",
+    "research_targets": "ГК РФ, 14-ФЗ, 208-ФЗ, АПК РФ"
+  },
+  "insurance": {
+    "title": "Страховое право",
+    "path": "references/areas/insurance.md",
+    "research_targets": "ГК РФ, 4015-1, 40-ФЗ и специальные нормы"
+  },
+  "banking": {
+    "title": "Банковское и кредитное право",
+    "path": "references/areas/banking.md",
+    "research_targets": "ГК РФ, 353-ФЗ, 395-1, специальные нормы"
+  },
+  "contract-law": {
+    "title": "Договорное право",
+    "path": "references/areas/contract-law.md",
+    "research_targets": "ГК РФ и специальные нормы вида договора"
+  }
+}

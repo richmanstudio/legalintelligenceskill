@@ -1,0 +1,24 @@
+test_distinct_obligations (test_calculations.CalcTests.test_distinct_obligations) ... ok
+test_empty (test_calculations.CalcTests.test_empty) ... ok
+test_final_rounding (test_calculations.CalcTests.test_final_rounding) ... ok
+test_float_rejected (test_calculations.CalcTests.test_float_rejected) ... ok
+test_inverted (test_calculations.CalcTests.test_inverted) ... ok
+test_nan_rejected (test_calculations.CalcTests.test_nan_rejected) ... ok
+test_negative (test_calculations.CalcTests.test_negative) ... ok
+test_overlap (test_calculations.CalcTests.test_overlap) ... ok
+test_partial_payment (test_calculations.CalcTests.test_partial_payment) ... ok
+test_single_day (test_calculations.CalcTests.test_single_day) ... ok
+test_bad_dates (test_validation.ValidationTests.test_bad_dates) ... ok
+test_bad_decimals (test_validation.ValidationTests.test_bad_decimals) ... ok
+test_bad_ids (test_validation.ValidationTests.test_bad_ids) ... ok
+test_extra_field (test_validation.ValidationTests.test_extra_field) ... ok
+test_high_precision (test_validation.ValidationTests.test_high_precision) ... ok
+test_id_whitespace_collision (test_validation.ValidationTests.test_id_whitespace_collision) ... ok
+test_missing_field (test_validation.ValidationTests.test_missing_field) ... ok
+test_non_object (test_validation.ValidationTests.test_non_object) ... ok
+test_seeded_500 (test_validation.ValidationTests.test_seeded_500) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.036s
+
+OK

@@ -1,0 +1,4 @@
+[
+  {"obligation":"synthetic-A","start":"2026-01-01","end":"2026-01-10","principal":"100000.00","daily_percent":"0.1"},
+  {"obligation":"synthetic-A","start":"2026-01-11","end":"2026-01-20","principal":"80000.00","daily_percent":"0.1"}
+]

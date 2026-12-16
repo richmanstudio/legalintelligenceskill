@@ -1,0 +1,45 @@
+{
+  "evidence": {
+    "status": "BLOCKED",
+    "issues": [
+      "E0003: missing/unreadable required material"
+    ],
+    "warning": "Human/model source review required; no authenticity or completeness guarantee."
+  },
+  "research": {
+    "status": "BLOCKED",
+    "issues": [
+      "L1: not verified from full text",
+      "L1: amendments_checked incomplete",
+      "L1: transitions_checked incomplete",
+      "L1: special_rules_checked incomplete",
+      "L1: constitutional_review_checked incomplete",
+      "Q1: incomplete balanced practice search"
+    ],
+    "warning": "Validates recorded evidence only; not a legal database or independent verification."
+  },
+  "calculation": {
+    "mode": "losses",
+    "status": "ARITHMETIC_ONLY",
+    "legal_basis_refs": [
+      "SYNTHETIC"
+    ],
+    "assumptions": [
+      "synthetic arithmetic only"
+    ],
+    "result": {
+      "items": [
+        {
+          "id": "hours",
+          "total": "1335000.00",
+          "exact": "1335000/1"
+        }
+      ],
+      "total": "1335000.00",
+      "exact": "1335000/1"
+    },
+    "warning": "Not an independent legal conclusion; confirm source, applicability, inputs, rounding and exceptions."
+  },
+  "overall": "REVIEW_REQUIRED",
+  "expected": "Missing evidence and unverified law block delivery even when arithmetic is correct."
+}

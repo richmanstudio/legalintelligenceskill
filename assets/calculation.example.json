@@ -1,0 +1,22 @@
+{
+  "mode": "interest395",
+  "legal_basis_refs": [
+    "SYNTHETIC_RATE"
+  ],
+  "assumptions": [
+    "Synthetic arithmetic only; rate not actual CBR rate."
+  ],
+  "parameters": {
+    "start": "2024-12-30",
+    "end": "2025-01-02",
+    "principal": "100000",
+    "rates": [
+      {
+        "start": "2024-12-30",
+        "end": "2025-01-02",
+        "percent": "12",
+        "source": "SYNTHETIC_RATE"
+      }
+    ]
+  }
+}

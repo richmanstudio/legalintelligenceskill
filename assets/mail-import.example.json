@@ -1,0 +1,26 @@
+{
+  "allowlist": {
+    "lawyer@example.invalid": "advocate-a"
+  },
+  "message": {
+    "id": "synthetic-message-1",
+    "thread_id": "synthetic-thread-1",
+    "sender": "lawyer@example.invalid",
+    "received_at": "2026-01-01T10:00:00+00:00",
+    "items": [
+      {
+        "item": "1",
+        "case_id": "synthetic-case-1",
+        "case_label": "Учебное дело",
+        "title": "Подготовить иск",
+        "attachments": [
+          {
+            "id": "a1",
+            "name": "example.pdf",
+            "required": true
+          }
+        ]
+      }
+    ]
+  }
+}

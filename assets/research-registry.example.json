@@ -1,0 +1,51 @@
+{
+  "as_of": "2026-12-16",
+  "sources": [
+    {
+      "id": "L1",
+      "kind": "law",
+      "rule_key": "SYNTHETIC/1",
+      "title": "SYNTHETIC EXAMPLE \u2014 NOT LAW",
+      "url": "https://example.invalid/law",
+      "locator": "p.1",
+      "excerpt": "fictional rule",
+      "excerpt_sha256": "60b0efa42a141705d281cc67ab7861cba13460aceb605710387ff6b68b76e6fd",
+      "accessed": "2026-12-16",
+      "reviewer": "not reviewed",
+      "applicability": "example only",
+      "limitations": "not a legal source",
+      "status": "NOT_VERIFIED",
+      "full_text_reviewed": false,
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "amendments_checked": false,
+      "transitions_checked": false,
+      "special_rules_checked": false,
+      "constitutional_review_checked": false
+    }
+  ],
+  "issues": [
+    {
+      "id": "Q1",
+      "from": "2026-06-01",
+      "to": "2026-06-01",
+      "law_refs": [
+        "L1"
+      ],
+      "required_rules": [
+        {
+          "rule_key": "SYNTHETIC/1",
+          "refs": [
+            "L1"
+          ]
+        }
+      ],
+      "judgment_refs": [],
+      "search_log": [],
+      "adverse_search": [],
+      "practice_conclusion": "not checked",
+      "conclusion": "example",
+      "transition_analysis": "not checked"
+    }
+  ]
+}

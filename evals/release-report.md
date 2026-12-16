@@ -1,0 +1,5 @@
+# Release verification 1.3.0
+
+Actual executable suite: 61 unittest tests (including two seeded property-style suites, 500 legacy and 2000 new randomized accrual scenarios). All passed in the authoring environment. Random tests compare exact rational expected results; they do not prove legal entitlement or exhaustive correctness. Synthetic integration demo: missing mandatory PDF and unverified statute block final readiness; correct arithmetic alone does not override them.
+
+Coverage: legacy API, PDF/DOCX/XLSX extraction, missing attachments, duplicate hashes, unsafe paths, incorrect excerpt, unreviewed visual unit, material conflict, per-rule temporal gap, changed excerpt, missing adverse search, unverified judicial history, 13 calculation modes, partial payments, leap-year boundary, rate overlap/gap, fee tiers, working-day calendar coverage, limitation effects and preflight references. No independent LLM behavioral evaluation or attorney acceptance was performed in this release. No client case files included.

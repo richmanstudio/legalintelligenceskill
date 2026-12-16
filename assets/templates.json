@@ -1,0 +1,256 @@
+{
+  "claim": {
+    "title": "Исковое заявление",
+    "fields": [
+      "court",
+      "claimant",
+      "respondent",
+      "facts",
+      "legal_basis",
+      "relief",
+      "attachments"
+    ]
+  },
+  "commercial-claim": {
+    "title": "Исковое заявление в арбитражный суд",
+    "fields": [
+      "court",
+      "claimant",
+      "respondent",
+      "facts",
+      "legal_basis",
+      "pretrial",
+      "calculation",
+      "relief",
+      "attachments"
+    ]
+  },
+  "defense": {
+    "title": "Отзыв / возражения",
+    "fields": [
+      "court",
+      "case_number",
+      "party",
+      "opponent",
+      "facts",
+      "responses",
+      "legal_basis",
+      "relief",
+      "attachments"
+    ]
+  },
+  "appeal": {
+    "title": "Апелляционная жалоба",
+    "fields": [
+      "court",
+      "appellant",
+      "case_number",
+      "challenged_act",
+      "facts",
+      "errors",
+      "legal_basis",
+      "relief",
+      "attachments"
+    ]
+  },
+  "cassation": {
+    "title": "Кассационная жалоба",
+    "fields": [
+      "court",
+      "appellant",
+      "case_number",
+      "challenged_act",
+      "procedural_history",
+      "material_errors",
+      "legal_basis",
+      "relief",
+      "attachments"
+    ]
+  },
+  "supreme-cassation": {
+    "title": "Кассационная жалоба в Верховный Суд РФ",
+    "fields": [
+      "court",
+      "appellant",
+      "case_number",
+      "challenged_act",
+      "procedural_history",
+      "material_errors",
+      "impact",
+      "legal_basis",
+      "relief",
+      "attachments"
+    ]
+  },
+  "motion": {
+    "title": "Ходатайство",
+    "fields": [
+      "court",
+      "case_number",
+      "party",
+      "facts",
+      "legal_basis",
+      "relief",
+      "attachments"
+    ]
+  },
+  "pretrial-demand": {
+    "title": "Досудебная претензия",
+    "fields": [
+      "recipient",
+      "sender",
+      "facts",
+      "legal_basis",
+      "calculation",
+      "relief",
+      "deadline",
+      "attachments"
+    ]
+  },
+  "advocate-request": {
+    "title": "Адвокатский запрос",
+    "fields": [
+      "recipient",
+      "sender",
+      "authority",
+      "facts",
+      "legal_basis",
+      "questions",
+      "reply_address",
+      "attachments"
+    ]
+  },
+  "settlement": {
+    "title": "Проект мирового соглашения",
+    "fields": [
+      "court",
+      "case_number",
+      "parties",
+      "authority",
+      "terms",
+      "schedule",
+      "costs",
+      "consequences",
+      "relief"
+    ]
+  },
+  "contract-review": {
+    "title": "Анализ договора",
+    "fields": [
+      "parties",
+      "scope",
+      "risks",
+      "alternatives",
+      "recommendations"
+    ]
+  },
+  "legal-memo": {
+    "title": "Правовое заключение",
+    "fields": [
+      "question",
+      "facts",
+      "legal_basis",
+      "analysis",
+      "counterarguments",
+      "risks",
+      "recommendations"
+    ]
+  },
+  "judgment-proposal": {
+    "title": "Проект мотивировки судебного решения — НЕ судебный акт",
+    "fields": [
+      "court",
+      "case_number",
+      "parties",
+      "facts",
+      "analysis",
+      "legal_basis",
+      "proposed_outcome"
+    ]
+  },
+  "enforcement-request": {
+    "title": "Заявление о выдаче исполнительного листа",
+    "fields": [
+      "court",
+      "case_number",
+      "party",
+      "challenged_act",
+      "facts",
+      "legal_basis",
+      "relief",
+      "attachments"
+    ]
+  },
+  "complaint-authority": {
+    "title": "Жалоба в уполномоченный орган",
+    "fields": [
+      "recipient",
+      "sender",
+      "facts",
+      "challenged_act",
+      "legal_basis",
+      "relief",
+      "attachments"
+    ]
+  },
+  "disagreement-protocol": {
+    "title": "Протокол разногласий",
+    "fields": [
+      "parties",
+      "scope",
+      "clauses",
+      "alternatives",
+      "recommendations"
+    ]
+  },
+  "calculation": {
+    "title": "Расчет требований",
+    "fields": [
+      "scope",
+      "facts",
+      "legal_basis",
+      "calculation",
+      "assumptions",
+      "attachments"
+    ]
+  },
+  "client-letter": {
+    "title": "Письмо клиенту",
+    "fields": [
+      "recipient",
+      "sender",
+      "facts",
+      "analysis",
+      "risks",
+      "recommendations"
+    ]
+  },
+  "contract": {
+    "title": "Проект договора",
+    "fields": [
+      "parties",
+      "authority",
+      "scope",
+      "terms",
+      "payment",
+      "liability",
+      "termination",
+      "disputes",
+      "signatures"
+    ]
+  },
+  "petition-evidence": {
+    "title": "Ходатайство об истребовании доказательств",
+    "fields": [
+      "court",
+      "case_number",
+      "party",
+      "evidence",
+      "relevance",
+      "access_barriers",
+      "legal_basis",
+      "relief",
+      "attachments"
+    ]
+  }
+}

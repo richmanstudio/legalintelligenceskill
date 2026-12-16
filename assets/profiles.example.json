@@ -1,0 +1,29 @@
+{
+  "profiles": [
+    {
+      "id": "advocate-a",
+      "status": "PROVISIONAL",
+      "recipient": null,
+      "focus": [
+        "судебная аргументация",
+        "апелляции и кассации",
+        "проекты мотивировок"
+      ],
+      "format": "docx",
+      "approval_evidence": []
+    },
+    {
+      "id": "advocate-b",
+      "status": "PROVISIONAL",
+      "recipient": null,
+      "focus": [
+        "поэлементные возражения",
+        "практика",
+        "договорные риски",
+        "расчеты"
+      ],
+      "format": "docx",
+      "approval_evidence": []
+    }
+  ]
+}

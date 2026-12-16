@@ -1,0 +1,13 @@
+[
+  {
+    "path": "contract.txt",
+    "origin": "synthetic fixture",
+    "required": true,
+    "version": "v1"
+  },
+  {
+    "path": "missing.pdf",
+    "origin": "synthetic attachment manifest",
+    "required": true
+  }
+]
