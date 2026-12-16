@@ -10,3 +10,7 @@ Local SQLite registry (`scripts/case_registry.py`) is optional; the same control
 6. Track open, blocked, drafted, review required, approved, pending and sent separately. Audit log is local and not tamper-proof. Record source links privately and retain/delete by authorized policy.
 
 CLI: `python scripts/case_registry.py private/cases.sqlite import private/import.json`; actions list, audit, transition, attachment, draft, approve, prepare_delivery, delivery_result. JSON fields match function arguments. Use `assets/mail-import.example.json` as synthetic sample. The scripts do not obtain Gmail tokens, access email, perform OCR or certify legal correctness.
+
+
+## Строгий выпуск 2.0
+См. integrated-workflow.md. prepare_delivery в строгом режиме требует packet, root, attestation, key (CLI — key_path); сверяет текущие байты и подписанный пакет, записывает хеш манифеста. delivery_result принимает структурированный подтверждённый оператором receipt. Legacy-режим только для тестов; старые неопределённые отправки сверить вручную.

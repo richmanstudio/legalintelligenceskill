@@ -118,7 +118,7 @@ class StrictRegistryTests(unittest.TestCase):
     def tearDown(self):self.r.close();self.tmp.cleanup()
     def test_legacy_denied(self):self.assertRaises(ValueError,self.r.approve,self.t,'reviewer','free text')
     def test_strict_delivery(self):
-        a=make_attestation(self.p,self.root,'reviewer-demo',KEY);self.r.approve_verified(self.t,self.p,self.root,a,KEY);v=self.r.prepare_delivery(self.t,'lawyer@example.invalid','synthetic authorization',self.p['context']['artifact_sha256']);self.assertEqual(v['status'],'RESERVED_NOT_SENT');self.r.delivery_result(self.t,'synthetic receipt');self.assertEqual(self.r.task(self.t)['state'],'SENT')
+        a=make_attestation(self.p,self.root,'reviewer-demo',KEY);self.r.approve_verified(self.t,self.p,self.root,a,KEY);v=self.r.prepare_delivery(self.t,'lawyer@example.invalid','synthetic authorization',self.p['context']['artifact_sha256'],packet=self.p,root=self.root,attestation=a,key=KEY);self.assertEqual(v['status'],'RESERVED_NOT_SENT');self.r.delivery_result(self.t,{'provider':'synthetic','message_id':'synthetic receipt','recipient':v['recipient'],'bundle_sha256':v['bundle_sha256']});self.assertEqual(self.r.task(self.t)['state'],'SENT')
     def test_unrelated_task(self):
         p=make_packet(self.root,'other','other');a=make_attestation(p,self.root,'reviewer-demo',KEY);self.assertRaises(ValueError,self.r.approve_verified,self.t,p,self.root,a,KEY)
     def test_unrelated_attachment(self):

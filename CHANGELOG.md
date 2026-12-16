@@ -16,3 +16,9 @@
 - 1.8: G1–G20, bound preflight and human attestation, strict registry integration.
 - 1.9: safe path/archive/release checks, private key guidance, concurrency controls and adversarial regression suite.
 - No independent legal or production security certification.
+
+## 2.0.0
+- Integrated workflow diagnostics and version-bound final delivery manifest; revalidate sources and approved packet at reservation.
+- Explicit exact attachment byte verification and structured delivery reconciliation; no automatic sending.
+- Paired evaluation scoring protocol; no claims of independent model results.
+- End-to-end synthetic regression and negative tests; independent acceptance pending.
