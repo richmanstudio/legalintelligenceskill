@@ -1,0 +1,2 @@
+# Technical acceptance 2.9.0
+Actual artifact scan, provenance, red-team records, local preference approval lifecycle. Synthetic fixtures only. No live independent model assessment, lawyer approval, learned client profile, or measured labor saving. CI is the technical test record.

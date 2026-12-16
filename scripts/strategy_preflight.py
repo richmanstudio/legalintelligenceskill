@@ -8,7 +8,7 @@ from autonomous_execution import bind_release
 def run(packet,root,payload):
     names=('strategy','simulation','execution')
     regs=packet.get('registries',{})
-    if packet.get('schema_version','2.0')!='2.6':
+    if packet.get('schema_version','2.0')not in ('2.6','2.9'):
         return ['legacy packet contains unvalidated 2.6 registries'] if any(k in regs for k in names) else []
     try:
         data={}

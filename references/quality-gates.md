@@ -39,3 +39,6 @@ Record each gate in the exact case/task/revision context with status, named revi
 
 ## 2.6
 Новые пакеты schema_version 2.6: обязательны strategy, simulation, execution. G5/G7/G14/G15/G16 — аргументы, элементы, процедуры и альтернативы; G5/G13/G20 — сценарии и исправления привязаны к итоговому документу. Проверка журнала выполнения не заменяет G19. При материальном блокере REVIEW_REQUIRED.
+
+## 2.9
+Новый пакет schema_version 2.9 включает writing, red_team, learning_usage. G5/G8/G11/G20 проверяют итоговый текст; G13/G19 требуют честного учета red team и отдельного человеческого ревью. G18 проверяет применимость утвержденных предпочтений. Отсутствие независимого red team оставляет REVIEW_REQUIRED.

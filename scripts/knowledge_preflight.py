@@ -10,7 +10,7 @@ def run(packet,root,payload):
     if version=='2.0':
         if any(k in packet.get('registries',{}) for k in ('deep_research','reasoning')):return ['legacy packet contains unvalidated 2.3 records']
         return []
-    if version not in ('2.3','2.6'):return ['unknown packet schema']
+    if version not in ('2.3','2.6','2.9'):return ['unknown packet schema']
     try:
         data={}
         for name in ('deep_research','reasoning'):
