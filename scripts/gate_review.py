@@ -6,6 +6,7 @@ from review_pipeline import identity,hash_json,required_string,is_sha,audit as p
 from secure_workspace import digest_file,safe_file
 from quality_preflight import run as preflight
 from knowledge_preflight import run as knowledge_preflight
+from strategy_preflight import run as strategy_preflight
 GATES={
  'G1':'scope','G2':'evidence','G3':'law','G4':'practice','G5':'logic','G6':'math','G7':'procedure','G8':'artifact','G9':'privacy',
  'G10':'attachments','G11':'traceability','G12':'conflicts','G13':'adverse_practice','G14':'client_interest','G15':'burden','G16':'deadlines','G17':'double_count','G18':'profile','G19':'independent_review','G20':'final_bundle'}
@@ -39,6 +40,7 @@ def audit(packet,root):
         if not isinstance(payload['calculations'],list):raise ValueError('calculations must be a list')
         report=preflight(payload['evidence'],payload['research'],payload['calculations'])
         issues.extend(knowledge_preflight(packet,root,payload))
+        issues.extend(strategy_preflight(packet,root,payload))
         checks={'evidence':report['evidence']['status']=='STRUCTURAL_PASS','research':report['research']['status']=='STRUCTURAL_PASS','calculations':not report['issues'] and bool(payload['calculations']) and len(report['calculations'])==len(payload['calculations'])}
         if not checks['evidence'] or not checks['research'] or report['issues']:issues.append('structural preflight blocked')
     except (ValueError,TypeError,OSError,KeyError,AttributeError):issues.append('missing/invalid bound registries')

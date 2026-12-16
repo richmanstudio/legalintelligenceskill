@@ -28,3 +28,9 @@
 - 2.2 balanced search planner and recorded deep-search audit; subsequent history and source verification.
 - 2.3 evidence-element reasoning matrix and gap resolution; new review packet schema.
 - Legacy 2.0 compatibility; independent acceptance and live provider integration remain external.
+
+## 2.6.0
+- 2.4 traceable litigation strategy, alternatives, procedural constraints and objections.
+- 2.5 favorable, adverse and procedural scenarios; revision-bound finding resolution.
+- 2.6 bounded local execution protocol, dependency/artifact verification, explicit operator authorization and release integration.
+- No autonomous sending, human approval or calibrated court predictions.
