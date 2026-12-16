@@ -1,6 +1,22 @@
-# Legal Intelligence 1.6.0
+# Legal Intelligence 1.9.0
 
-Релиз 1.1–1.6: расширение исходного Agent Skill 1.0.1, без замены прежнего API `calc_segments.py`.
+Релиз 1.1–1.9: расширение исходного Agent Skill 1.0.1, без замены прежнего API `calc_segments.py`.
+
+## Новое в 1.9.0
+- `review_pipeline.py` — девять ролей, DAG, проверка хешей и зависимостей. `role_adapter.py` — опциональный доверенный внешний runner, только по разрешению оператора. Реальные независимые модели не входят в пакет.
+- `gate_review.py` — G1–G20, повторный структурный preflight, хеш финальной версии, отдельное human review. `review_sign.py` — локальное подтверждение пакета оператором с приватным ключом. Не ЭП и не удостоверение личности. Не давайте ключ модели.
+- `case_registry.py`: строгий режим по умолчанию, legacy approval не даёт разрешения на отправку. Старые согласованные задачи необходимо переоткрыть и согласовать с новым пакетом; неопределённые отправки сначала сверить с провайдером. Legacy API только для тестов/миграции. Транзакции BEGIN IMMEDIATE.
+- `secure_workspace.py`: проверка архивов, путей и релизных файлов, помощник редактирования поисковых запросов. Это не DLP, не антивирус и не шифрование.
+- Инструкции: `references/agent-orchestration.md`, `references/security-hardening.md`, `assets/review-packet.example.json`, `evals/release-v1.9.0.md`.
+
+Примеры команд (все входы и результаты держать в приватной области):
+```bash
+python scripts/review_pipeline.py plan private/case private/context.json private/roles.json
+python scripts/gate_review.py private/case private/review-packet.json
+python scripts/review_sign.py private/case private/review-packet.json reviewer private-key-path --confirm-human-approval
+python scripts/case_registry.py private/cases.sqlite approve_verified private/approval-input.json
+```
+Пример пакета намеренно неполный: ожидается REVIEW_REQUIRED. Реальная юридическая оценка, подключение внешнего провайдера и независимое ревью должны быть выполнены отдельно; тесты синтетические.
 
 ## Запуск
 Python 3.10+; для PDF/XLSX установите разрешённые локальные зависимости из `requirements-optional.txt`. Для теста генерации DOCX потребуется `python-docx` (только тестовый dependency). В ChatGPT загрузите ZIP и попросите прочитать `SKILL.md` и нужные references; если Python недоступен, следуйте тем же протоколам вручную и отмечайте непроверенное. В Codex/другой среде Agent Skills поместите каталог `legal-intelligence` в поддерживаемую директорию skills согласно документации среды. Наличие архива не означает автоматическую установку или право доступа к почте/правовым базам.

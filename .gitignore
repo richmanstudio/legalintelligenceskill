@@ -16,3 +16,14 @@ __pycache__/
 profiles.local.json
 *.local.json
 .venv/
+
+*.pem
+*.key
+*.pfx
+*.p12
+attachments/
+inbox/
+clients/
+secrets/
+credentials/
+workspace/

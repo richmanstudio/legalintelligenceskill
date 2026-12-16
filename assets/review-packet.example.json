@@ -1,0 +1,13 @@
+{
+  "context": {
+    "case_id": "synthetic-case",
+    "task_id": "synthetic-task",
+    "revision": 1,
+    "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "artifact_path": "draft.docx",
+  "registries": {},
+  "roles": [],
+  "gates": [],
+  "bundle": []
+}

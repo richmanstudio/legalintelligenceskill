@@ -13,6 +13,6 @@ def run(evidence,research,calculations):
         if not set(c.get('legal_basis_refs',[]))<=refs:issues.append(f'calculation {i}: unknown or unverified legal basis')
         try:out.append(calculate(c))
         except (ValueError,TypeError,KeyError,OverflowError) as ex:issues.append(f'calculation {i}: {ex}')
-    return {'status':'REVIEW_REQUIRED' if e['status']!='STRUCTURAL_PASS' or r['status']!='STRUCTURAL_PASS' or issues else 'STRUCTURAL_PASS_REQUIRES_SUBSTANTIVE_REVIEW','evidence':e,'research':r,'calculations':out,'issues':issues,'warning':'No automatic legal PASS, approval, or delivery. Verify inputs, sources, independent arithmetic and all G1–G9 checks.'}
+    return {'status':'REVIEW_REQUIRED' if e['status']!='STRUCTURAL_PASS' or r['status']!='STRUCTURAL_PASS' or issues else 'STRUCTURAL_PASS_REQUIRES_SUBSTANTIVE_REVIEW','evidence':e,'research':r,'calculations':out,'issues':issues,'warning':'No automatic legal PASS, approval, or delivery. Verify inputs, sources, independent arithmetic and all G1–G20 checks.'}
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('evidence');p.add_argument('research');p.add_argument('calculations');a=p.parse_args();print(json.dumps(run(*(json.loads(Path(v).read_text(encoding='utf-8')) for v in [a.evidence,a.research,a.calculations])),ensure_ascii=False,indent=2))
