@@ -19,6 +19,6 @@ def run(packet,root,payload):
             data[name]=json.loads(safe_file(root,r['path']).read_text())
         d=data['deep_research']
         r=research_audit(payload['research'],d['ledger'],root,set(d['allowed_hosts']),payload['research']['as_of'],d.get('max_age',30))
-        e=evidence_audit(payload['evidence'],data['reasoning'],payload['research'])
+        e=evidence_audit(payload['evidence'],data['reasoning'],payload['research'],root=root)
         return ['deep research: '+x for x in r['issues']]+['evidence reasoning: '+x for x in e['issues']]
     except (ValueError,KeyError,TypeError,AttributeError,OSError,IndexError) as ex:return ['2.3 preflight blocked: '+str(ex)]

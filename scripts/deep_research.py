@@ -27,6 +27,18 @@ def plan(issues,private_terms):
                               'query':query,'status':'MANUAL_QUERY_REVIEW_REQUIRED'})
     return tasks
 
+def history_plan(reg,private_terms):
+    """Plan public judgment-history checks; no automatic query submission."""
+    out=[];sources={s['id']:s for s in reg['sources']}
+    for q in reg['issues']:
+        for ref in q.get('judgment_refs',[]):
+            s=sources[ref]
+            if s['kind']!='judgment':raise ValueError('history requires judgment')
+            query=public_query(s['court']+' '+s['case_or_act_number']+' '+s['decision_date']+' отмена изменение пересмотр',private_terms)['query']
+            for channel in CHANNELS['HISTORY_OF_CASE']:
+                out.append({'id':q['id']+':HISTORY_OF_CASE:'+channel+':'+ref,'issue_id':q['id'],'mode':'HISTORY_OF_CASE','channel':channel,'query':query,'judgment_id':ref,'status':'MANUAL_QUERY_REVIEW_REQUIRED'})
+    return out
+
 def audit(reg,ledger,root,allowed,as_of,max_age=30):
     """A complete log plus actual local snapshots, not a proof of search exhaustiveness."""
     issues=[];now=day(as_of)
@@ -91,9 +103,9 @@ def audit(reg,ledger,root,allowed,as_of,max_age=30):
             'warning':'Recorded searches and snapshots only; legal relevance, authority and completeness need substantive review.'}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['plan','audit']);p.add_argument('input');p.add_argument('--root',default='.')
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['plan','history-plan','audit']);p.add_argument('input');p.add_argument('--root',default='.')
     a=p.parse_args();d=json.loads(Path(a.input).read_text())
-    out=plan(d['issues'],d['private_terms']) if a.action=='plan' else audit(d['registry'],d['ledger'],a.root,set(d['allowed_hosts']),d['as_of'],d.get('max_age',30))
+    out=plan(d['issues'],d['private_terms']) if a.action=='plan' else history_plan(d['registry'],d['private_terms']) if a.action=='history-plan' else audit(d['registry'],d['ledger'],a.root,set(d['allowed_hosts']),d['as_of'],d.get('max_age',30))
     print(json.dumps(out,ensure_ascii=False,indent=2))
     return int(isinstance(out,dict) and out['status']=='BLOCKED')
 if __name__=='__main__':raise SystemExit(main())

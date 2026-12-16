@@ -44,10 +44,21 @@
           "purpose": "check element",
           "lawful_route": "request through lawyer",
           "why_unavailable": "not supplied"
-        }
+        },
+        "burden_participant_id": "P1"
       }
     ],
     "observations": [],
-    "conflict_resolutions": []
+    "conflict_resolutions": [],
+    "kind": "GENERAL_MEMO",
+    "participants": [
+      {
+        "id": "P1",
+        "role": "claimant",
+        "status": "HYPOTHETICAL",
+        "basis": "synthetic example",
+        "fact_ids": []
+      }
+    ]
   }
 }

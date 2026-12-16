@@ -3,7 +3,7 @@ from datetime import date,timedelta
 from pathlib import Path
 from test_v190 import make_packet,digest_file
 from knowledge_engine import Knowledge,validate
-from deep_research import plan,audit as deep_audit
+from deep_research import plan,history_plan,audit as deep_audit
 from evidence_reasoning import audit as reason_audit
 from gate_review import audit as gate_audit
 from evidence_engine import inventory
@@ -35,8 +35,8 @@ class Release230Tests(unittest.TestCase):
             self.ledger['attempts'].append({**t,'query_reviewed':True,'accessed':NOW,'receipt':'synthetic receipt',
                                             'outcome':'FOUND' if found else 'NO_MATCH',
                                             'source_ids':['L1'] if found else [],'summary':'synthetic test'})
-        self.graph={'requirements':[{'id':'R1','claim':'synthetic claim','element':'amount','issue_id':'Q','material':True,
-                       'burden_party':'claimant','burden_reason':'synthetic basis','assessment':'synthetic finding',
+        self.graph={'kind':'CASE','participants':[{'id':'P1','role':'claimant','status':'ESTABLISHED','basis':'synthetic','fact_ids':['F1']}],'requirements':[{'id':'R1','claim':'synthetic claim','element':'amount','issue_id':'Q','material':True,
+                       'burden_party':'claimant','burden_participant_id':'P1','burden_reason':'synthetic basis','assessment':'synthetic finding',
                        'fact_ids':['F1'],'counter_fact_ids':[],'status':'SUPPORTED'}],
                     'observations':[{'id':'O1','entity':'account','field':'amount','period':'period1','kind':'decimal','unit':'RUB',
                        'value':'500','fact_id':'F1','document':'E0001','locator':'line:1','quote':'500','reviewer':'synthetic',
@@ -98,7 +98,7 @@ class Release230Tests(unittest.TestCase):
         j=copy.deepcopy(self.l);j.update(id='J1',kind='judgment',decision_date='2026-05-01',court='Synthetic court',case_or_act_number='synthetic',
             instance='synthetic',holding='synthetic',subsequent_history='synthetic history',history_status='VERIFIED',history_checked_at=NOW,
             direction='SUPPORTS',facts_comparison='synthetic')
-        self.r['sources'].append(attach(self.root,j));self.r['issues'][0]['judgment_refs']=['J1']
+        self.r['sources'].append(attach(self.root,j));self.r['issues'][0]['judgment_refs']=['J1'];self.assertEqual(len(history_plan(self.r,[])),2)
         a=next(x for x in self.ledger['attempts'] if x['mode']=='SUPPORT')
         a.update(outcome='FOUND',source_ids=['J1'])
         self.assertEqual(self.deep()['status'],'BLOCKED')
@@ -129,6 +129,19 @@ class Release230Tests(unittest.TestCase):
         self.assertEqual(out['status'],'STRUCTURAL_PASS')
         e['documents'][0]['units'][-1]['review']='NOT_CHECKED'
         out=reason_audit(e,self.graph,self.r);self.assertEqual(out['coverage']['reviewed_units'],299);self.assertEqual(out['status'],'BLOCKED')
+    def test_omitted_unit_from_manifest(self):
+        (self.root/'long.txt').write_text('Synthetic line 0\nSynthetic line 1')
+        e=inventory(self.root,[{'path':'long.txt','origin':'synthetic','required':True}])
+        for u in e['documents'][0]['units']:u['review']='VERIFIED'
+        e['facts']=[{'id':'F1','status':'SUPPORTED','material':True,'refs':[{'document':'E0001','locator':'line:1','quote':'Synthetic line 0'}]}]
+        self.graph['observations']=[];e['documents'][0]['units'].pop()
+        self.assertEqual(reason_audit(e,self.graph,self.r,root=self.root)['status'],'BLOCKED')
+    def test_burden_wrong_participant(self):
+        self.graph['requirements'][0]['burden_participant_id']='missing'
+        self.assertEqual(self.reason()['status'],'BLOCKED')
+    def test_participant_unknown_fact(self):
+        self.graph['participants'][0]['fact_ids']=['unknown']
+        self.assertEqual(self.reason()['status'],'BLOCKED')
     def test_packet_success(self):self.assertEqual(self.packet()['status'],'ELIGIBLE_FOR_HUMAN_APPROVAL')
     def test_packet_blocked(self):
         self.ledger['attempts'].pop();self.assertEqual(self.packet()['status'],'REVIEW_REQUIRED')

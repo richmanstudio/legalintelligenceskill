@@ -3,14 +3,40 @@
 import argparse,json
 from collections import Counter
 from pathlib import Path
-from evidence_engine import audit as previous_audit
+from evidence_engine import audit as previous_audit, extract
+from secure_workspace import safe_file, digest_file
 from evidence_compare import compare
 from review_pipeline import required_string
 
-def audit(evidence,graph,research):
+def audit(evidence,graph,research,root=None):
     issues=list(previous_audit(evidence)['issues']);gaps=[];matrix=[]
     facts={f['id']:f for f in evidence['facts']};documents={d['id']:d for d in evidence['documents']}
     qids={q['id'] for q in research['issues']};reqs=graph.get('requirements',[]);obs=graph.get('observations',[])
+    participants={}
+    if graph.get('kind') not in ('CASE','GENERAL_MEMO'):issues.append('graph kind required')
+    for actor in graph.get('participants',[]):
+        aid=actor.get('id');err=[]
+        if not required_string(aid) or aid in participants:err.append('invalid/duplicate participant ID')
+        if not required_string(actor.get('role')) or not required_string(actor.get('basis')):err.append('participant role/basis required')
+        refs=actor.get('fact_ids',[])
+        if not isinstance(refs,list) or any(x not in facts for x in refs):err.append('unknown participant fact')
+        state=actor.get('status')
+        if state=='ESTABLISHED' and (not refs or any(facts.get(x,{}).get('status')!='SUPPORTED' for x in refs)):err.append('participant not established')
+        elif state=='ALLEGED' and not refs:err.append('alleged participant without source')
+        elif state=='HYPOTHETICAL' and (graph.get('kind')!='GENERAL_MEMO' or refs or actor.get('name')):err.append('invalid hypothetical role')
+        elif state not in ('ESTABLISHED','ALLEGED','HYPOTHETICAL'):err.append('invalid participant status')
+        issues.extend(str(aid)+': '+e for e in err);participants[aid]=actor
+    if not participants:issues.append('participant/role map absent')
+    if root is not None:
+        for d in documents.values():
+            if d.get('status')!='EXTRACTED':continue
+            try:
+                original=safe_file(root,d['path'])
+                if digest_file(root,d['path'])!=d.get('sha256'):raise ValueError('original hash changed')
+                fresh=extract(original)
+                keys=lambda units:[(u['locator'],u['sha256'],u['visual_required']) for u in units]
+                if keys(fresh)!=keys(d['units']):raise ValueError('unit manifest differs from original extraction')
+            except (ValueError,TypeError,KeyError,OSError,ImportError) as ex:issues.append(d['id']+': '+str(ex))
     if not reqs:issues.append('no legal element matrix')
     ids=set();used_facts=set();used_questions=set()
     for r in reqs:
@@ -19,6 +45,8 @@ def audit(evidence,graph,research):
         ids.add(id)
         for k in ('claim','element','burden_party','burden_reason','assessment'):
             if not required_string(r.get(k)):err.append('missing '+k)
+        if r.get('burden_participant_id') not in participants:err.append('burden not linked to participant')
+        elif participants[r['burden_participant_id']].get('role')!=r.get('burden_party'):err.append('burden party/participant mismatch')
         if r.get('issue_id') not in qids:err.append('unknown legal issue')
         else:used_questions.add(r['issue_id'])
         if type(r.get('material')) is not bool:err.append('materiality required')
@@ -72,7 +100,7 @@ def audit(evidence,graph,research):
         if d['required'] and d['status'] not in ('EXTRACTED','DUPLICATE'):
             gaps.append({'document':d['id'],'request':{'document_or_action':d['path'],'holder':d.get('origin'),'purpose':'Recover expected original','lawful_route':'Request via authorized lawyer or connector','why_unavailable':d['status']}})
     return {'status':'BLOCKED' if issues else 'STRUCTURAL_PASS','issues':issues,'matrix':matrix,'gaps':gaps,'chronology':comp['chronology'],
-            'conflicts':comp['conflict_candidates'],'coverage':dict(pages),'warning':'Recorded assessments only. No automatic finding of authenticity, truth, admissibility or burden of proof.'}
+            'conflicts':comp['conflict_candidates'],'participants':list(participants.values()),'coverage':dict(pages),'original_units_rechecked':root is not None,'warning':'Recorded assessments only. No automatic finding of authenticity, truth, admissibility or burden of proof.'}
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('evidence');p.add_argument('graph');p.add_argument('research');a=p.parse_args()
-    r=audit(*(json.loads(Path(x).read_text()) for x in (a.evidence,a.graph,a.research)));print(json.dumps(r,ensure_ascii=False,indent=2));raise SystemExit(int(bool(r['issues'])))
+    p=argparse.ArgumentParser();p.add_argument('evidence');p.add_argument('graph');p.add_argument('research');p.add_argument('--root',required=True);a=p.parse_args()
+    r=audit(*(json.loads(Path(x).read_text()) for x in (a.evidence,a.graph,a.research)),root=a.root);print(json.dumps(r,ensure_ascii=False,indent=2));raise SystemExit(int(bool(r['issues'])))
