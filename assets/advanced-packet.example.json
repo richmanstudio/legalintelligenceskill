@@ -1,0 +1,53 @@
+{
+  "schema_version": "2.3",
+  "note": "SYNTHETIC SCHEMA EXAMPLE — intentionally incomplete; do not approve.",
+  "deep_research": {
+    "allowed_hosts": [
+      "example.invalid"
+    ],
+    "max_age": 30,
+    "ledger": {
+      "attempts": [
+        {
+          "id": "Q1:LAW:official-law",
+          "issue_id": "Q1",
+          "mode": "LAW",
+          "channel": "official-law",
+          "query": "generic synthetic question",
+          "query_reviewed": false,
+          "accessed": "2026-12-16",
+          "receipt": "",
+          "outcome": "UNAVAILABLE",
+          "source_ids": [],
+          "summary": "not executed"
+        }
+      ]
+    }
+  },
+  "reasoning": {
+    "requirements": [
+      {
+        "id": "R1",
+        "claim": "synthetic",
+        "element": "synthetic",
+        "issue_id": "Q1",
+        "material": true,
+        "burden_party": "claimant",
+        "burden_reason": "not verified",
+        "assessment": "not established",
+        "fact_ids": [],
+        "counter_fact_ids": [],
+        "status": "MISSING",
+        "gap_request": {
+          "document_or_action": "synthetic original",
+          "holder": "synthetic party",
+          "purpose": "check element",
+          "lawful_route": "request through lawyer",
+          "why_unavailable": "not supplied"
+        }
+      }
+    ],
+    "observations": [],
+    "conflict_resolutions": []
+  }
+}
