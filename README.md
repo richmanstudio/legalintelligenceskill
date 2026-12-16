@@ -1,3 +1,9 @@
+# Legal Intelligence 2.6.0 — стратегия, моделирование, выполнение
+
+Новые модули: `litigation_strategy.py`, `judicial_simulation.py`, `autonomous_execution.py`, `strategy_preflight.py`. Схема 2.6 расширяет 2.3 реестрами strategy, simulation, execution; прежние пакеты совместимы, но не проходят расширенный контроль. Модули проверяют структуру, хеши, элементы, альтернативы, возражения, сценарии и фактическую последовательность выполнения. Локальный исполнитель требует явного разрешения и доверенного argv; не является песочницей или готовой интеграцией модели. G19 и человеческое согласование обязательны. Инструкции: references/litigation-strategy.md, judicial-simulation.md, autonomous-execution.md. Тесты: python -m unittest discover -s evals -v.
+
+---
+
 # Legal Intelligence 2.3.0 — расширение 2.1–2.3
 
 Новые модули: `scripts/knowledge_engine.py` (локальный кэш проверенных публичных источников), `scripts/deep_research.py` (план поиска, журнал и проверка снимков), `scripts/evidence_reasoning.py` (элементы требований, бремя, противоречия и пробелы). Протоколы в `references/knowledge-engine.md`, `references/deep-research.md`, `references/evidence-reasoning.md`. Для нового пакета установить schema_version 2.3 и добавить хешированные registries.deep_research (ledger, allowed_hosts, max_age) и registries.reasoning (requirements, observations, conflict_resolutions). Встроено в gate_review. Старые пакеты совместимы, но не проходят новый расширенный контроль. Не хранить клиентские данные в Git. Каталог из 20 направлений — карта поиска, не готовая правовая база. Источники получаются через разрешенные инструменты и проверяются на дату дела; автономного краулера нет. Тесты: python -m unittest discover -s evals -v.

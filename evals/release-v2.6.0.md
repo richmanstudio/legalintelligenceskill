@@ -1,0 +1,2 @@
+# 2.6.0 technical acceptance
+Strategy, adversarial scenarios and bounded local execution integrated with G1–G20. Synthetic fixtures only. CI determines actual executed tests. No independent lawyer evaluation, external model runner in production, automated Gmail integration or measured 80% labor saving. Human review remains mandatory.
