@@ -32,6 +32,18 @@ def verify(rule,a,key):
         return set(x)==set(a) and all(x[k]==a[k] for k in x if k!='mac') and hmac.compare_digest(x['mac'],a['mac'])
     except (ValueError,TypeError,KeyError):return False
 
+def feedback_diff(root,before,after):
+    """Private comparison for human classification; never automatically creates rules."""
+    from difflib import SequenceMatcher
+    from professional_writing import read_units
+    from secure_workspace import digest_file
+    old=digest_file(root,before);new=digest_file(root,after)
+    if old==new:raise ValueError('no changed document')
+    a=read_units(root,before);b=read_units(root,after)
+    matcher=SequenceMatcher(None,[u['text'] for u in a],[u['text'] for u in b],autojunk=False)
+    changes=[{'operation':op,'before':a[i:j],'after':b[k:l]} for op,i,j,k,l in matcher.get_opcodes() if op!='equal']
+    return {'before_sha256':old,'after_sha256':new,'changes':changes,'status':'PRIVATE_REVIEW_REQUIRED','warning':'Contains case text. Do not publish or infer approved legal rules.'}
+
 class Learning:
     def __init__(self,path):
         if str(path)!=':memory:':
@@ -70,8 +82,11 @@ class Learning:
         return {'candidates':usable,'blocked':blocked,'warning':'Never override law, evidence, confidentiality, authorization or G1–G20. Recheck applicability per task.'}
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('db');p.add_argument('action',choices=['propose','activate','revoke','active']);p.add_argument('input');p.add_argument('--key');a=p.parse_args()
-    d=json.loads(Path(a.input).read_text());store=Learning(a.db)
+    p=argparse.ArgumentParser();p.add_argument('db');p.add_argument('action',choices=['propose','activate','revoke','active','diff']);p.add_argument('input');p.add_argument('--key');a=p.parse_args()
+    d=json.loads(Path(a.input).read_text())
+    if a.action=='diff':
+        print(json.dumps(feedback_diff(d['root'],d['before'],d['after']),ensure_ascii=False,indent=2));raise SystemExit(0)
+    store=Learning(a.db)
     try:
         if a.action=='propose':out={'digest':store.propose(d)}
         elif a.action=='revoke':store.revoke(d['digest']);out={'status':'REVOKED'}
