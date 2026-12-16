@@ -22,3 +22,9 @@
 - Explicit exact attachment byte verification and structured delivery reconciliation; no automatic sending.
 - Paired evaluation scoring protocol; no claims of independent model results.
 - End-to-end synthetic regression and negative tests; independent acceptance pending.
+
+## 2.3.0
+- 2.1 private public-law cache, snapshot binding, freshness and historical conflict detection; 20-topic research map.
+- 2.2 balanced search planner and recorded deep-search audit; subsequent history and source verification.
+- 2.3 evidence-element reasoning matrix and gap resolution; new review packet schema.
+- Legacy 2.0 compatibility; independent acceptance and live provider integration remain external.

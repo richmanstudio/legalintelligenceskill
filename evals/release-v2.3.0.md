@@ -1,0 +1,2 @@
+# 2.3.0
+Technical scope: public-source cache, temporal intervals and conflicting revisions; local snapshot verification; balanced search plan and ledger including subsequent history; requirement-to-evidence mapping, chronology and actionable gaps; new packet schema 2.3 checked by gate_review. No public law database is pre-populated; catalog is research map. No live search crawler, OCR or independent legal review claimed. Existing 2.0 packets remain readable; new assignments use 2.3. All fixtures synthetic. Actual CI determines executed test results.

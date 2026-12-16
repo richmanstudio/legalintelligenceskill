@@ -1,0 +1,416 @@
+{
+  "status": "RESEARCH_MAP_NOT_VERIFIED_LAW",
+  "topics": [
+    {
+      "id": "civil-law",
+      "title": "Обязательство, убытки и неосновательное обогащение",
+      "elements": [
+        "Основание возникновения",
+        "исполнение",
+        "нарушение",
+        "причинность",
+        "размер",
+        "давность"
+      ],
+      "evidence": "Договоры, платежи, первичные документы",
+      "targets": "ГК РФ: общие положения, обязательства, деликты; специальные исключения",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "civil-litigation",
+      "title": "Иск и обжалование",
+      "elements": [
+        "Подсудность",
+        "состав лиц",
+        "предмет",
+        "бремя",
+        "срок",
+        "допустимая просьба"
+      ],
+      "evidence": "Акты, извещения, протоколы, полномочия",
+      "targets": "ГПК РФ; разъяснения ВС",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "commercial-litigation",
+      "title": "Экономический спор",
+      "elements": [
+        "Компетенция",
+        "претензионный порядок",
+        "доказательства",
+        "срок",
+        "расходы"
+      ],
+      "evidence": "Договор, ЭДО, претензия, акты",
+      "targets": "АПК РФ; разъяснения ВС",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "bankruptcy",
+      "title": "Банкротство",
+      "elements": [
+        "Стадия",
+        "статус требования",
+        "очередность",
+        "оспаривание",
+        "сроки",
+        "исключения"
+      ],
+      "evidence": "Реестр, акты, сделки, финансовые документы",
+      "targets": "127-ФЗ, АПК РФ; специальные режимы",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "criminal-law",
+      "title": "Квалификация и давность",
+      "elements": [
+        "Состав",
+        "субъект",
+        "вина",
+        "время деяния",
+        "действие закона во времени"
+      ],
+      "evidence": "Приговор, обвинение, экспертизы",
+      "targets": "УК РФ; разъяснения ВС",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "criminal-procedure",
+      "title": "Проверка и расследование",
+      "elements": [
+        "Статус",
+        "компетенция",
+        "допустимость",
+        "сроки",
+        "обжалование"
+      ],
+      "evidence": "Постановления, протоколы, жалобы",
+      "targets": "УПК РФ; гарантии потерпевшего и защиты",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "family-law",
+      "title": "Семейные споры",
+      "elements": [
+        "Состав имущества",
+        "режим",
+        "источник денег",
+        "интересы ребенка",
+        "сроки"
+      ],
+      "evidence": "Брак, сделки, платежи, соглашения",
+      "targets": "СК РФ, ГК РФ, ГПК РФ",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "labor-law",
+      "title": "Трудовые требования",
+      "elements": [
+        "Отношения",
+        "срок",
+        "основание увольнения",
+        "выплаты",
+        "бремя"
+      ],
+      "evidence": "Трудовой договор, приказы, табели, расчетные листки",
+      "targets": "ТК РФ, ГПК РФ",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "consumer-protection",
+      "title": "Потребительские требования",
+      "elements": [
+        "Статус",
+        "нарушение",
+        "сроки",
+        "способы защиты",
+        "исключения"
+      ],
+      "evidence": "Чек, договор, претензия, экспертиза",
+      "targets": "2300-1, ГК РФ; специальные законы",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "real-estate",
+      "title": "Недвижимость",
+      "elements": [
+        "Право",
+        "основание",
+        "регистрация",
+        "обременения",
+        "владение"
+      ],
+      "evidence": "ЕГРН, сделки, планы, акты",
+      "targets": "ГК РФ, ЖК РФ, 218-ФЗ",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "construction",
+      "title": "Подряд и ДДУ",
+      "elements": [
+        "Объем",
+        "качество",
+        "приемка",
+        "дефекты",
+        "периоды санкций",
+        "специальные ограничения"
+      ],
+      "evidence": "Договор, акты, экспертиза, расчет",
+      "targets": "214-ФЗ, ГК РФ, переходные и временные меры",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "intellectual-property",
+      "title": "Исключительные права",
+      "elements": [
+        "Объект",
+        "правообладатель",
+        "использование",
+        "нарушение",
+        "способ защиты"
+      ],
+      "evidence": "Регистрация, договоры, снимки, фиксация",
+      "targets": "ГК РФ часть IV; процессуальные нормы",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "inheritance",
+      "title": "Наследование",
+      "elements": [
+        "Открытие",
+        "основания",
+        "принятие",
+        "состав",
+        "сроки",
+        "обязательная доля"
+      ],
+      "evidence": "Свидетельства, завещание, действия по принятию",
+      "targets": "ГК РФ часть III; ГПК РФ",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "administrative-law",
+      "title": "Публичный спор",
+      "elements": [
+        "Режим КоАП/КАС",
+        "компетенция",
+        "срок",
+        "противоправность",
+        "защита"
+      ],
+      "evidence": "Постановления, материалы проверки, ответы",
+      "targets": "КАС РФ, КоАП РФ, специальные нормы",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "tax-law",
+      "title": "Налоговый спор",
+      "elements": [
+        "Период",
+        "объект",
+        "база",
+        "льгота",
+        "процедура",
+        "срок",
+        "доказательства"
+      ],
+      "evidence": "Декларации, решения, первичные документы",
+      "targets": "НК РФ, АПК РФ",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "enforcement",
+      "title": "Исполнение",
+      "elements": [
+        "Исполнительный документ",
+        "срок",
+        "взыскание",
+        "исключения",
+        "жалоба"
+      ],
+      "evidence": "Лист, постановления пристава, платежи",
+      "targets": "229-ФЗ и процессуальные нормы",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "corporate-law",
+      "title": "Корпоративный спор",
+      "elements": [
+        "Статус",
+        "решение",
+        "полномочия",
+        "заинтересованность",
+        "убытки",
+        "срок"
+      ],
+      "evidence": "Устав, протоколы, реестр, договоры",
+      "targets": "ГК РФ, 14-ФЗ, 208-ФЗ, АПК РФ",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "insurance",
+      "title": "Страхование",
+      "elements": [
+        "Риск",
+        "событие",
+        "покрытие",
+        "исключения",
+        "уведомление",
+        "размер"
+      ],
+      "evidence": "Полис, правила, акты, экспертизы",
+      "targets": "ГК РФ, 4015-1, 40-ФЗ, специальные нормы",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "banking",
+      "title": "Кредит и банк",
+      "elements": [
+        "Договор",
+        "выдача",
+        "ставка",
+        "платежи",
+        "комиссия",
+        "специальные гарантии"
+      ],
+      "evidence": "Договор, выписки, расчет, переписка",
+      "targets": "ГК РФ, 353-ФЗ, 395-1",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    },
+    {
+      "id": "contract-law",
+      "title": "Договоры",
+      "elements": [
+        "Заключенность",
+        "полномочия",
+        "предмет",
+        "цена",
+        "исполнение",
+        "расторжение"
+      ],
+      "evidence": "Редакции, приложения, переписка, акты",
+      "targets": "ГК РФ; специальные нормы договора",
+      "review": [
+        "burden of proof",
+        "exceptions",
+        "historical version",
+        "adverse practice",
+        "procedural route"
+      ]
+    }
+  ]
+}
