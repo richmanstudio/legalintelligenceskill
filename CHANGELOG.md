@@ -34,3 +34,9 @@
 - 2.5 favorable, adverse and procedural scenarios; revision-bound finding resolution.
 - 2.6 bounded local execution protocol, dependency/artifact verification, explicit operator authorization and release integration.
 - No autonomous sending, human approval or calibrated court predictions.
+
+## 2.9.0
+- Actual final document provenance and editorial scan.
+- Ten-category red team with evidence-bound corrections.
+- Local signed preference proposals, expiry, replacement and revocation.
+- Schema 2.9 preflight; no automatic law updates or model training.
