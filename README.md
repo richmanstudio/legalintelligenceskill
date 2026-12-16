@@ -1,3 +1,9 @@
+# Legal Intelligence 2.3.0 — расширение 2.1–2.3
+
+Новые модули: `scripts/knowledge_engine.py` (локальный кэш проверенных публичных источников), `scripts/deep_research.py` (план поиска, журнал и проверка снимков), `scripts/evidence_reasoning.py` (элементы требований, бремя, противоречия и пробелы). Протоколы в `references/knowledge-engine.md`, `references/deep-research.md`, `references/evidence-reasoning.md`. Для нового пакета установить schema_version 2.3 и добавить хешированные registries.deep_research (ledger, allowed_hosts, max_age) и registries.reasoning (requirements, observations, conflict_resolutions). Встроено в gate_review. Старые пакеты совместимы, но не проходят новый расширенный контроль. Не хранить клиентские данные в Git. Каталог из 20 направлений — карта поиска, не готовая правовая база. Источники получаются через разрешенные инструменты и проверяются на дату дела; автономного краулера нет. Тесты: python -m unittest discover -s evals -v.
+
+---
+
 # Legal Intelligence 2.0.0
 
 Релиз 1.1–2.0: расширение исходного Agent Skill 1.0.1, без замены прежнего API `calc_segments.py`.
