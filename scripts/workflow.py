@@ -33,9 +33,9 @@ def inspect(reg, task_id, packet, root):
             'task_state':task['state'],'issues':problems,'next_roles':[j['role'] for j in jobs],
             'packet_sha256':report['packet_sha256'],'warning':'Structural report only; no permission to send.'}
 
-def delivery_bytes(root,reservation):
+def delivery_bytes(reg,root,reservation):
     """Read the exact approved attachment bytes; caller must send THESE bytes, not reopen paths."""
-    if reservation.get('status')!='RESERVED_NOT_SENT':raise ValueError('reservation required')
+    if reservation.get('status')!='RESERVED_NOT_SENT' or reservation!=reg.delivery_manifest(reservation.get('task')):raise ValueError('stored active reservation required')
     manifest=reservation['bundle']
     if not isinstance(manifest,list) or not manifest or hash_json(manifest)!=reservation['bundle_sha256']:
         raise ValueError('invalid reservation manifest')
@@ -58,7 +58,7 @@ def reserve(reg,task_id,root,packet,attestation,key,recipient,authorization):
         raise ValueError('review packet blocked')
     reservation=reg.prepare_delivery(task_id,recipient,authorization,packet['context']['artifact_sha256'],
                                      packet=packet,root=root,attestation=attestation,key=key)
-    try: delivery_bytes(root,reservation)
+    try: delivery_bytes(reg,root,reservation)
     except (ValueError,OSError,TypeError,KeyError):
         reg.delivery_result(task_id)
         raise ValueError('delivery bytes invalid; reconcile reservation; do not retry')

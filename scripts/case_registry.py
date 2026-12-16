@@ -155,6 +155,16 @@ class Registry:
                 self.db.execute('INSERT INTO delivery_manifests VALUES(?,?,?,?)',(t,v,bd,json.dumps(manifest,ensure_ascii=False)))
                 result.update(bundle=manifest,bundle_sha256=bd)
             self.db.execute("UPDATE tasks SET state='SEND_PENDING' WHERE id=?",(t,));self.event(t,'delivery_reserved',str(v));return result
+    def delivery_manifest(self,t):
+        """Return the persisted strict reservation only while delivery is pending."""
+        row=self.task(t)
+        if row['state']!='SEND_PENDING':raise ValueError('active delivery reservation required')
+        v=row['revision']
+        data=self.db.execute('SELECT d.recipient,m.bundle_digest,m.manifest,r.digest FROM deliveries d JOIN delivery_manifests m ON d.task_id=m.task_id AND d.version=m.version JOIN revisions r ON r.task_id=d.task_id AND r.version=d.version WHERE d.task_id=? AND d.version=? AND d.state=?',(t,v,'PENDING')).fetchone()
+        if not data:raise ValueError('strict delivery manifest missing')
+        manifest=json.loads(data[2])
+        if hash_json(manifest)!=data[1]:raise ValueError('stored delivery manifest inconsistent')
+        return {'task':t,'version':v,'recipient':data[0],'sha256':data[3],'status':'RESERVED_NOT_SENT','bundle':manifest,'bundle_sha256':data[1]}
     def delivery_result(self,t,receipt=None):
         with self.transaction():
             row=self.task(t)

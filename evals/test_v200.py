@@ -14,7 +14,7 @@ class IntegratedTests(StrictRegistryTests):
     def test_end_to_end(self):
         self.assertEqual(inspect(self.r,self.t,self.p,self.root)['status'],'ELIGIBLE_FOR_HUMAN_APPROVAL')
         a=self.approve_packet();v=self.reservation(a)
-        self.assertEqual(delivery_bytes(self.root,v),[('draft.txt',b'Synthetic draft')])
+        self.assertEqual(delivery_bytes(self.r,self.root,v),[('draft.txt',b'Synthetic draft')])
         self.assertEqual(self.r.task(self.t)['state'],'SEND_PENDING')
         self.r.delivery_result(self.t,{'provider':'demo','message_id':'receipt','recipient':v['recipient'],'bundle_sha256':v['bundle_sha256']})
         self.assertEqual(self.r.task(self.t)['state'],'SENT')
@@ -30,7 +30,7 @@ class IntegratedTests(StrictRegistryTests):
         with self.assertRaises(ValueError):self.r.prepare_delivery(self.t,'lawyer@example.invalid','authorization',self.p['context']['artifact_sha256'])
     def test_changed_bytes_after_reserve(self):
         v=self.reservation(self.approve_packet());(self.root/'draft.txt').write_text('changed')
-        with self.assertRaises(ValueError):delivery_bytes(self.root,v)
+        with self.assertRaises(ValueError):delivery_bytes(self.r,self.root,v)
         self.r.delivery_result(self.t)
         self.assertEqual(self.r.task(self.t)['state'],'SEND_UNCERTAIN')
         with self.assertRaises(ValueError):self.reservation(make_attestation(self.p,self.root,'reviewer-demo',KEY))
@@ -42,7 +42,14 @@ class IntegratedTests(StrictRegistryTests):
         self.assertEqual(self.r.task(self.t)['state'],'SEND_PENDING')
     def test_manifest_tamper(self):
         v=self.reservation(self.approve_packet());v['bundle'][0]['sha256']='0'*64
-        with self.assertRaises(ValueError):delivery_bytes(self.root,v)
+        with self.assertRaises(ValueError):delivery_bytes(self.r,self.root,v)
+    def test_manifest_rehash_tamper(self):
+        v=self.reservation(self.approve_packet());(self.root/'other.txt').write_text('Synthetic other')
+        v['bundle']=[{'path':'other.txt','sha256':digest_file(self.root,'other.txt')}];v['bundle_sha256']=hash_json(v['bundle'])
+        with self.assertRaises(ValueError):delivery_bytes(self.r,self.root,v)
+    def test_no_bytes_after_uncertain(self):
+        v=self.reservation(self.approve_packet());self.r.delivery_result(self.t)
+        with self.assertRaises(ValueError):delivery_bytes(self.r,self.root,v)
     def test_incomplete_packet(self):
         self.p['gates'].pop()
         self.assertEqual(inspect(self.r,self.t,self.p,self.root)['status'],'REVIEW_REQUIRED')
@@ -52,7 +59,7 @@ class IntegratedTests(StrictRegistryTests):
         (self.root/'appendix.txt').write_text('Synthetic appendix')
         self.p['bundle'].append({'path':'appendix.txt','sha256':digest_file(self.root,'appendix.txt')})
         a=self.approve_packet();v=self.reservation(a)
-        self.assertEqual(len(delivery_bytes(self.root,v)),2)
+        self.assertEqual(len(delivery_bytes(self.r,self.root,v)),2)
     def test_changed_appendix(self):
         (self.root/'appendix.txt').write_text('Synthetic appendix')
         self.p['bundle'].append({'path':'appendix.txt','sha256':digest_file(self.root,'appendix.txt')})
